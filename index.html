@@ -14,6 +14,8 @@
       --primary-dark: #486554;
       --primary-light: #e2ece5;
       --accent: #7a9c86;
+      --thermo-accent: #c98a4b;
+      --thermo-soft: #fdf6ee;
       --text: #223028;
       --text-muted: #5d6f64;
       --border: #d7e2da;
@@ -109,6 +111,40 @@
       background: var(--surface-soft);
       border: 1px solid var(--border);
       box-shadow: none;
+    }
+
+    .dyn-card-diary {
+      border-left: 4px solid var(--primary);
+    }
+
+    .dyn-card-thermo {
+      border-left: 4px solid var(--thermo-accent);
+    }
+
+    .dyn-block-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dyn-block-head h2 {
+      margin: 0;
+    }
+
+    .dyn-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--text-muted);
+      padding: 4px 0 6px;
+      border-bottom: 1px solid var(--border);
     }
 
     h2 {
@@ -212,9 +248,61 @@
       background: #fff;
     }
 
+    textarea.input-err, input[type="text"].input-err {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
     textarea {
       min-height: 104px;
       resize: vertical;
+    }
+
+    .field-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .char-counter {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .char-counter.over {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .field-error {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .field-notice {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .cooldown-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
     }
 
     .steps-bar {
@@ -315,6 +403,36 @@
       background: var(--primary-light);
       padding: 2px 8px;
       border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .score-remove-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1;
+      padding: 2px 6px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .score-remove-btn:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .custom-add-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .custom-add-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .custom-add-row .btn {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .thermo-grid {
@@ -359,16 +477,37 @@
       background: var(--surface-soft);
     }
 
-    .entry-field {
-      margin-top: 8px;
-      font-size: 14px;
-    }
-    .entry-field strong {
-      display: block;
-      font-size: 12px;
-      color: var(--text-muted);
+    .sync-badge {
+      font-size: 11px;
       font-weight: 600;
-      margin-bottom: 2px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sync-saving {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .sync-saved {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .sync-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .entry-line {
+      margin-top: 6px;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+
+    .entry-lbl {
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
     .stat-grid {
@@ -410,6 +549,11 @@
     .bar-fill {
       height: 100%;
       background: var(--primary);
+      border-radius: 99px;
+    }
+    .bar-fill-thermo {
+      height: 100%;
+      background: var(--thermo-accent);
       border-radius: 99px;
     }
 
@@ -561,12 +705,27 @@
 
   <script>
     // =========================================================================
-    // НАСТРОЙКИ ПОДКЛЮЧЕНИЯ (Замените ссылку ниже на свою из Google Apps Script)
+    // НАСТРОЙКИ ПОДКЛЮЧЕНИЯ
     // =========================================================================
     var CONFIG = {
       API_URL: 'https://script.google.com/macros/s/AKfycbzodyXLyri1qHCPfnyggyO9B7172gbrzXnxHMM4MZCH63FgkM7R0GnoW6Ac2Y6QPqLZ/exec',
-      DEFAULT_GROUP_ID: 0 // Необязательно: цифровой ID сообщества для напоминаний при прямом запуске
+      DEFAULT_GROUP_ID: 0
     };
+
+    var TEXT_FIELD_MAX_LEN = 200;
+    var FEELINGS_MAX_SIG_WORDS = 10;
+    var DIARY_COOLDOWN_MINS = 5;
+
+    var KEYBOARD_MASH_PATTERNS = [
+      'йцук', 'цуке', 'укен', 'кенг', 'енгш', 'нгшщ', 'гшщз', 'шщзх', 'щзхъ',
+      'фыва', 'ывап', 'вапр', 'ролд', 'олдж', 'лджэ',
+      'ячсм', 'чсми', 'смит', 'итьб', 'тьбю',
+      'авыф', 'джло', 'укцй', 'некуцй',
+      'qwer', 'wert', 'erty', 'rtyu', 'tyui', 'yuio', 'uiop',
+      'asdf', 'sdfg', 'dfgh', 'fghj', 'ghjk', 'hjkl',
+      'zxcv', 'xcvb', 'cvbn', 'vbnm',
+      'ываыва', 'фывфыв', 'qweqwe', 'asdasd', 'йцуйцу', 'авава', 'олдолд'
+    ];
 
     // Инициализация VK Bridge
     (function initVkBridge() {
@@ -586,6 +745,8 @@
       demoMode: false,
       tab: 'diary',
       historySubtab: 'entries',
+      clockOffsetMs: 0,
+      diaryCooldownMins: DIARY_COOLDOWN_MINS,
       user: null,
       dictionaries: null,
       draft: null,
@@ -594,10 +755,21 @@
       historyLoading: false,
       thermoSelectedCat: null,
       thermoLastResult: null,
+      thermoQueue: [],
+      thermoSyncing: false,
+      thermoSyncStatus: 'idle',
+      thermoSyncError: '',
+      thermoLastFailedJob: null,
+      settingsRemError: '',
       adminStats: null,
       adminStatsLoading: false,
       busy: false,
       diary: createEmptyDiary()
+    };
+
+    var demoStore = {
+      entries: [],
+      thermo: []
     };
 
     function createEmptyDiary() {
@@ -613,12 +785,14 @@
         soulMap: {},
         soulCustom: '',
         soulPageIdx: 0,
-        a: ''
+        a: '',
+        stepError: '',
+        stepNotice: ''
       };
     }
 
     // =========================================================================
-    // УТИЛИТЫ И СЕТЕВЫЕ ЗАПРОСЫ
+    // УТИЛИТЫ, ФОРМАТИРОВАНИЕ И СЕТЕВЫЕ ЗАПРОСЫ
     // =========================================================================
     function esc(str) {
       return String(str || '')
@@ -629,6 +803,51 @@
         .replace(/'/g, '&' + '#39;');
     }
 
+    function getNowMs() {
+      return Date.now() + state.clockOffsetMs;
+    }
+
+    function syncClock(serverNowMs) {
+      if (serverNowMs && !isNaN(Number(serverNowMs))) {
+        state.clockOffsetMs = Number(serverNowMs) - Date.now();
+      }
+    }
+
+    function formatLocalUserDate(ms, tzOffset) {
+      var months = [
+        'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+      ];
+      var tz = (tzOffset !== undefined && !isNaN(Number(tzOffset))) ? Number(tzOffset) : 3;
+      var d = new Date(ms + tz * 3600 * 1000);
+      var hh = ('0' + d.getUTCHours()).slice(-2);
+      var mm = ('0' + d.getUTCMinutes()).slice(-2);
+      return d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ', ' + hh + ':' + mm;
+    }
+
+    function formatRuNum(num) {
+      return Number(num).toFixed(1).replace('.', ',').replace(/,0$/, '');
+    }
+
+    function pluralRaz(n) {
+      var abs = Math.abs(Number(n)) || 0;
+      var m10 = abs % 10;
+      var m100 = abs % 100;
+      if (m10 === 1 && m100 !== 11) return abs + ' раз';
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return abs + ' раза';
+      return abs + ' раз';
+    }
+
+    function pluralOfRecords(n, kind) {
+      var abs = Math.abs(Number(n)) || 0;
+      var m10 = abs % 10;
+      var m100 = abs % 100;
+      if (kind === 'thermo') {
+        return (m10 === 1 && m100 !== 11) ? (abs + ' замера') : (abs + ' замеров');
+      }
+      return (m10 === 1 && m100 !== 11) ? (abs + ' записи') : (abs + ' записей');
+    }
+
     var toastTimer = null;
     function showToast(msg) {
       var el = document.getElementById('toast');
@@ -637,7 +856,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function() {
         el.classList.remove('show');
-      }, 2800);
+      }, 3000);
     }
 
     function openConfirmModal(title, text, confirmLabel, isDanger, onConfirm) {
@@ -691,8 +910,269 @@
     }
 
     // =========================================================================
-    // ЗАГРУЗКА ПРИЛОЖЕНИЯ
+    // ЗАЩИТА ПОЛЕЙ, ПРОВЕРКА ЧУВСТВ, ДУБЛИ И ОПЕЧАТКИ
     // =========================================================================
+    function normalizeCompareKey(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function capitalizeManual(str) {
+      var s = String(str || '').trim();
+      if (!s) return '';
+      return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    }
+
+    function levenshtein(a, b) {
+      var m = a.length;
+      var n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      var dp = [];
+      for (var j = 0; j <= n; j++) dp[j] = j;
+      for (var i = 1; i <= m; i++) {
+        var prev = dp[0];
+        dp[0] = i;
+        for (var k = 1; k <= n; k++) {
+          var cur = dp[k];
+          var cost = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
+          dp[k] = Math.min(dp[k] + 1, dp[k - 1] + 1, prev + cost);
+          prev = cur;
+        }
+      }
+      return dp[n];
+    }
+
+    function checkBaseTextRules(text) {
+      if (!/[а-яёa-z]/i.test(text)) {
+        return 'Напишите текст буквами, а не только цифрами или символами.';
+      }
+      if (/([а-яёa-z])\1{3,}/i.test(text)) {
+        return 'Похоже на случайный повтор одинаковых букв. Проверьте текст.';
+      }
+      if (/[бвгджзйклмнпрстфхцчшщbcdfghjklmnpqrstvwxz]{5,}/i.test(text)) {
+        return 'Слишком много согласных подряд. Проверьте, нет ли опечатки.';
+      }
+      var words = text.match(/[а-яёa-z]+/gi) || [];
+      var vowelRe = /[аеёиоуыэюяaeiouy]/i;
+      for (var i = 0; i < words.length; i++) {
+        if (words[i].length >= 3 && !vowelRe.test(words[i])) {
+          return 'Слово «' + words[i] + '» не похоже на настоящее. Проверьте опечатку.';
+        }
+      }
+      return '';
+    }
+
+    function validateOptionalTextField(rawVal) {
+      var str = String(rawVal || '').trim();
+      if (!str) return { ok: true, value: '' };
+      if (str.length > TEXT_FIELD_MAX_LEN) {
+        return {
+          ok: false,
+          error: 'Превышен лимит: максимум ' + TEXT_FIELD_MAX_LEN + ' символов (сейчас ' + str.length + ').'
+        };
+      }
+      var baseErr = checkBaseTextRules(str);
+      if (baseErr) return { ok: false, error: baseErr };
+      return { ok: true, value: str };
+    }
+
+    function hasKeyboardMash(text) {
+      var compact = String(text || '').toLowerCase().replace(/[^а-яёa-z]/g, '');
+      if (!compact) return false;
+      for (var i = 0; i < KEYBOARD_MASH_PATTERNS.length; i++) {
+        if (compact.indexOf(KEYBOARD_MASH_PATTERNS[i]) !== -1) {
+          return true;
+        }
+      }
+      if (/^([а-яёa-z]{3,4})\1+$/.test(compact)) return true;
+      if (/([а-яёa-z]{2,3})\1{2,}/.test(compact)) return true;
+      return false;
+    }
+
+    function matchStandardOrExisting(rawItem, standardList, existingNames) {
+      var key = normalizeCompareKey(rawItem);
+      var i;
+
+      // 1. Точное совпадение без учёта регистра, пробелов и е/ё
+      for (i = 0; i < standardList.length; i++) {
+        if (normalizeCompareKey(standardList[i]) === key) {
+          return { name: standardList[i], matched: true, corrected: false };
+        }
+      }
+      for (i = 0; i < existingNames.length; i++) {
+        if (normalizeCompareKey(existingNames[i]) === key) {
+          return { name: existingNames[i], matched: true, corrected: false };
+        }
+      }
+
+      // 2. Поиск мелкой опечатки в стандартном списке и уже добавленных
+      var candidates = standardList.concat(existingNames);
+      var bestName = null;
+      var bestDist = 99;
+      for (i = 0; i < candidates.length; i++) {
+        var cKey = normalizeCompareKey(candidates[i]);
+        var minLen = Math.min(key.length, cKey.length);
+        var maxDist = minLen >= 8 ? 2 : (minLen >= 4 ? 1 : 0);
+        if (maxDist === 0) continue;
+        if (Math.abs(key.length - cKey.length) > maxDist) continue;
+        var dist = levenshtein(key, cKey);
+        if (dist <= maxDist && dist < bestDist) {
+          bestDist = dist;
+          bestName = candidates[i];
+        }
+      }
+      if (bestName) {
+        return { name: bestName, matched: true, corrected: true };
+      }
+
+      return { name: capitalizeManual(rawItem), matched: false, corrected: false };
+    }
+
+    function parseAndValidateCustomFeelings(rawText, standardList, existingMap) {
+      var raw = String(rawText || '').trim();
+      if (!raw) return { ok: true, items: [], notices: [] };
+
+      if (!/[а-яёa-z]/i.test(raw)) {
+        return { ok: false, error: 'Напишите чувство словами, а не только цифрами или символами.' };
+      }
+
+      var normalized = raw.replace(/[.;:!\?\n\r]+/g, ',');
+      normalized = normalized.replace(/[^а-яёa-z\s,\-–—\/]/gi, ' ');
+      normalized = normalized.replace(/\s+/g, ' ');
+
+      var rawItems = normalized.split(',');
+      var existingNames = Object.keys(existingMap || {});
+      var items = [];
+      var notices = [];
+      var seenKeys = {};
+      var significantWords = 0;
+      var vowelRe = /[аеёиоуыэюяaeiouy]/i;
+
+      for (var i = 0; i < rawItems.length; i++) {
+        var item = rawItems[i].trim().replace(/^[\-–—\/\s]+|[\-–—\/\s]+$/g, '').replace(/\s+/g, ' ');
+        if (!item) continue;
+
+        if (!/[а-яёa-z]/i.test(item)) {
+          return { ok: false, error: 'Не удалось распознать «' + item + '». Напишите чувство словами.' };
+        }
+        if (/([а-яёa-z])\1{3,}/i.test(item.replace(/\s+/g, ''))) {
+          return { ok: false, error: 'Похоже на случайный набор букв («' + item + '»). Напишите чувство словами.' };
+        }
+        if (/[бвгджзйклмнпрстфхцчшщbcdfghjklmnpqrstvwxz]{5,}/i.test(item)) {
+          return { ok: false, error: 'Слишком много согласных подряд («' + item + '»). Проверьте опечатку.' };
+        }
+        if (hasKeyboardMash(item)) {
+          return { ok: false, error: 'Похоже на случайный набор клавиш («' + item + '»). Напишите чувство словами.' };
+        }
+
+        var words = item.match(/[а-яёa-z]+/gi) || [];
+        for (var w = 0; w < words.length; w++) {
+          if (words[w].length >= 3) {
+            if (!vowelRe.test(words[w])) {
+              return { ok: false, error: 'Слово «' + words[w] + '» не похоже на настоящее. Проверьте опечатку.' };
+            }
+            significantWords++;
+          }
+        }
+
+        var matchRes = matchStandardOrExisting(item, standardList, existingNames);
+        var finalKey = normalizeCompareKey(matchRes.name);
+        if (!seenKeys[finalKey]) {
+          seenKeys[finalKey] = true;
+          items.push(matchRes.name);
+          existingNames.push(matchRes.name);
+          if (matchRes.corrected) {
+            notices.push('«' + item + '» распознано как «' + matchRes.name + '»');
+          } else if (matchRes.matched && existingMap && existingMap.hasOwnProperty(matchRes.name)) {
+            notices.push('«' + matchRes.name + '» уже есть в списке');
+          }
+        }
+      }
+
+      if (items.length === 0 || significantWords === 0) {
+        return { ok: false, error: 'Не удалось распознать слова. Напишите хотя бы одно чувство словами или выберите кнопками выше.' };
+      }
+      if (significantWords > FEELINGS_MAX_SIG_WORDS) {
+        return {
+          ok: false,
+          error: 'Слишком много слов (' + significantWords + '). Опишите короче — не более ' + FEELINGS_MAX_SIG_WORDS + ' значимых слов (предлоги и союзы не считаются).'
+        };
+      }
+
+      return { ok: true, items: items, notices: notices };
+    }
+
+    function validateRemindersInput(raw) {
+      var str = String(raw || '').trim();
+      if (!str || str === '0' || str.toUpperCase() === 'OFF' || str.toLowerCase() === 'выкл') {
+        return { ok: true, value: 'OFF' };
+      }
+      var parts = str.split(/[,;]+/);
+      var valid = [];
+      var seen = {};
+      var re = /^([01]?[0-9]|2[0-3]):([0-5][0-9])$/;
+
+      for (var i = 0; i < parts.length; i++) {
+        var orig = parts[i].trim();
+        if (!orig) continue;
+        var t = orig.replace('.', ':');
+        if (!re.test(t)) {
+          return {
+            ok: false,
+            error: 'Неверный формат времени («' + orig + '»). Укажите время через двоеточие или точку, например 21:00 или 09.00, 21.00. Чтобы отключить, оставьте поле пустым или введите 0.'
+          };
+        }
+        var hhmm = t.split(':');
+        var norm = ('0' + hhmm[0]).slice(-2) + ':' + ('0' + hhmm[1]).slice(-2);
+        if (!seen[norm]) {
+          seen[norm] = true;
+          valid.push(norm);
+        }
+      }
+      if (valid.length === 0) return { ok: true, value: 'OFF' };
+      return { ok: true, value: valid.join(', ') };
+    }
+
+    // =========================================================================
+    // ЗАГРУЗКА ПРИЛОЖЕНИЯ И ТАЙМЕР 5-МИНУТНОЙ ПАУЗЫ
+    // =========================================================================
+    var cooldownTimerHandle = null;
+
+    function getDiaryCooldownRemainingMs() {
+      if (!state.editableEntry || !state.editableEntry.ts) return 0;
+      var cooldownMs = (state.diaryCooldownMins || DIARY_COOLDOWN_MINS) * 60 * 1000;
+      var rem = cooldownMs - (getNowMs() - Number(state.editableEntry.ts));
+      return rem > 0 ? rem : 0;
+    }
+
+    function formatCooldownText(remMs) {
+      if (remMs <= 0) return '';
+      if (remMs < 60000) return 'Новую ситуацию можно будет создать меньше чем через минуту';
+      var mins = Math.ceil(remMs / 60000);
+      return 'Новую ситуацию можно будет создать через ' + mins + ' мин';
+    }
+
+    function startCooldownWatcher() {
+      if (cooldownTimerHandle) clearInterval(cooldownTimerHandle);
+      cooldownTimerHandle = setInterval(function() {
+        if (state.tab === 'diary' && !state.diary.started && state.editableEntry) {
+          var el = document.getElementById('cooldownNote');
+          var rem = getDiaryCooldownRemainingMs();
+          if (el) {
+            if (rem > 0) {
+              el.textContent = formatCooldownText(rem);
+            } else {
+              render();
+            }
+          }
+        }
+      }, 15000);
+    }
+
     async function boot() {
       var hasVkParams = (window.location.search || '').indexOf('vk_user_id=') !== -1;
       if (!hasVkParams && !state.demoMode) {
@@ -706,6 +1186,8 @@
         return;
       }
 
+      syncClock(res.serverNowMs);
+      if (res.diaryCooldownMins) state.diaryCooldownMins = Number(res.diaryCooldownMins);
       state.user = res.user;
       state.dictionaries = res.dictionaries;
       state.draft = res.draft;
@@ -719,6 +1201,7 @@
         document.getElementById('demoBadge').classList.remove('hidden');
       }
       document.getElementById('topSub').textContent = 'Записи зашифрованы и видны только вам';
+      startCooldownWatcher();
       render();
     }
 
@@ -777,25 +1260,22 @@
     // =========================================================================
     // ВКЛАДКА 1: ДНЕВНИК (5 ШАГОВ)
     // =========================================================================
-    function serializeFeelingMap(mapObj, customStr) {
+    function serializeFeelingMap(mapObj) {
       var parts = [];
-      var keys = Object.keys(mapObj);
+      var keys = Object.keys(mapObj || {});
       for (var i = 0; i < keys.length; i++) {
         var name = keys[i];
-        var score = mapObj[name];
+        var score = Number(mapObj[name]);
         parts.push(score > 0 ? (name + ' - ' + score) : name);
       }
-      var custom = String(customStr || '').trim();
-      if (custom) parts.push(custom);
       return parts.length ? parts.join(', ') : '—';
     }
 
     function parseFeelingsToMap(str, knownList) {
       var map = {};
-      var custom = [];
       var knownSet = {};
       for (var i = 0; i < knownList.length; i++) {
-        knownSet[knownList[i].toLowerCase()] = knownList[i];
+        knownSet[normalizeCompareKey(knownList[i])] = knownList[i];
       }
       var items = String(str || '').split(',');
       for (var j = 0; j < items.length; j++) {
@@ -804,19 +1284,15 @@
         var m = raw.match(/^(.+?)\s*-\s*(\d{1,2})$/);
         var name = m ? m[1].trim() : raw;
         var score = m ? Math.min(10, Math.max(0, parseInt(m[2], 10))) : 0;
-        var canonical = knownSet[name.toLowerCase()];
-        if (canonical) {
-          map[canonical] = score;
-        } else {
-          custom.push(raw);
-        }
+        var canonical = knownSet[normalizeCompareKey(name)] || name;
+        map[canonical] = score;
       }
-      return { map: map, custom: custom.join(', ') };
+      return map;
     }
 
     function getAllSoulNames() {
       var arr = [];
-      var pages = state.dictionaries.soulPages || [];
+      var pages = (state.dictionaries && state.dictionaries.soulPages) || [];
       for (var i = 0; i < pages.length; i++) {
         arr = arr.concat(pages[i].items);
       }
@@ -824,6 +1300,11 @@
     }
 
     function startNewDiary() {
+      if (getDiaryCooldownRemainingMs() > 0) {
+        showToast(formatCooldownText(getDiaryCooldownRemainingMs()));
+        render();
+        return;
+      }
       state.diary = createEmptyDiary();
       state.diary.started = true;
       render();
@@ -832,8 +1313,6 @@
     function resumeDraft() {
       if (!state.draft) return;
       var d = state.draft;
-      var bParsed = parseFeelingsToMap(d.b, state.dictionaries.bodyFeelings);
-      var eParsed = parseFeelingsToMap(d.e, getAllSoulNames());
       state.diary = {
         started: true,
         mode: 'new',
@@ -841,12 +1320,14 @@
         step: Number(d.step) || 1,
         s: d.s === '—' ? '' : (d.s || ''),
         t: d.t === '—' ? '' : (d.t || ''),
-        bodyMap: bParsed.map,
-        bodyCustom: bParsed.custom,
-        soulMap: eParsed.map,
-        soulCustom: eParsed.custom,
+        bodyMap: parseFeelingsToMap(d.b, state.dictionaries.bodyFeelings),
+        bodyCustom: '',
+        soulMap: parseFeelingsToMap(d.e, getAllSoulNames()),
+        soulCustom: '',
         soulPageIdx: 0,
-        a: d.a === '—' ? '' : (d.a || '')
+        a: d.a === '—' ? '' : (d.a || ''),
+        stepError: '',
+        stepNotice: ''
       };
       render();
     }
@@ -855,8 +1336,6 @@
       if (!state.editableEntry) return;
       var entry = state.editableEntry;
       var d = entry.data;
-      var bParsed = parseFeelingsToMap(d.b, state.dictionaries.bodyFeelings);
-      var eParsed = parseFeelingsToMap(d.e, getAllSoulNames());
       state.diary = {
         started: true,
         mode: 'edit',
@@ -864,12 +1343,14 @@
         step: 1,
         s: d.s === '—' ? '' : (d.s || ''),
         t: d.t === '—' ? '' : (d.t || ''),
-        bodyMap: bParsed.map,
-        bodyCustom: bParsed.custom,
-        soulMap: eParsed.map,
-        soulCustom: eParsed.custom,
+        bodyMap: parseFeelingsToMap(d.b, state.dictionaries.bodyFeelings),
+        bodyCustom: '',
+        soulMap: parseFeelingsToMap(d.e, getAllSoulNames()),
+        soulCustom: '',
         soulPageIdx: 0,
-        a: d.a === '—' ? '' : (d.a || '')
+        a: d.a === '—' ? '' : (d.a || ''),
+        stepError: '',
+        stepNotice: ''
       };
       render();
     }
@@ -879,8 +1360,8 @@
         step: state.diary.step,
         s: state.diary.s.trim(),
         t: state.diary.t.trim(),
-        b: serializeFeelingMap(state.diary.bodyMap, state.diary.bodyCustom),
-        e: serializeFeelingMap(state.diary.soulMap, state.diary.soulCustom),
+        b: serializeFeelingMap(state.diary.bodyMap),
+        e: serializeFeelingMap(state.diary.soulMap),
         a: state.diary.a.trim()
       };
     }
@@ -905,11 +1386,121 @@
       }
     }
 
+    function onTextAreaInput(fieldKey, el) {
+      var val = el.value;
+      state.diary[fieldKey] = val;
+      var len = val.length;
+      var counter = document.getElementById('cnt_' + fieldKey);
+      if (counter) {
+        counter.textContent = len + ' / ' + TEXT_FIELD_MAX_LEN;
+        counter.classList.toggle('over', len > TEXT_FIELD_MAX_LEN);
+      }
+      var errEl = document.getElementById('stepErrBox');
+      if (len > TEXT_FIELD_MAX_LEN) {
+        var msg = 'Превышен лимит: максимум ' + TEXT_FIELD_MAX_LEN + ' символов (сейчас ' + len + ').';
+        state.diary.stepError = msg;
+        el.classList.add('input-err');
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+      } else {
+        var v = validateOptionalTextField(val);
+        if (v.ok) {
+          state.diary.stepError = '';
+          el.classList.remove('input-err');
+          if (errEl) {
+            errEl.textContent = '';
+            errEl.classList.add('hidden');
+          }
+        }
+      }
+    }
+
+    function addCustomFeeling(kind, silentEmpty) {
+      syncCurrentStepInput();
+      var d = state.diary;
+      var isBody = kind === 'body';
+      var raw = isBody ? d.bodyCustom : d.soulCustom;
+      if (!String(raw || '').trim()) {
+        if (!silentEmpty) {
+          d.stepError = isBody ? 'Введите реакцию тела в поле выше.' : 'Введите чувство души в поле выше.';
+          d.stepNotice = '';
+          render();
+        }
+        return true;
+      }
+
+      var stdList = isBody ? (state.dictionaries.bodyFeelings || []) : getAllSoulNames();
+      var targetMap = isBody ? d.bodyMap : d.soulMap;
+      var parsed = parseAndValidateCustomFeelings(raw, stdList, targetMap);
+
+      if (!parsed.ok) {
+        d.stepError = parsed.error;
+        d.stepNotice = '';
+        render();
+        return false;
+      }
+
+      for (var i = 0; i < parsed.items.length; i++) {
+        var name = parsed.items[i];
+        if (!targetMap.hasOwnProperty(name)) {
+          targetMap[name] = 5;
+        }
+      }
+
+      if (isBody) d.bodyCustom = '';
+      else d.soulCustom = '';
+
+      d.stepError = '';
+      d.stepNotice = parsed.notices.length ? parsed.notices.join(' · ') : '';
+      render();
+      return true;
+    }
+
     function goDiaryStep(nextStep) {
       syncCurrentStepInput();
-      state.diary.step = nextStep;
+      var d = state.diary;
+
+      // При движении вперёд проверяем текущий шаг
+      if (nextStep > d.step) {
+        if (d.step === 1) {
+          var v1 = validateOptionalTextField(d.s);
+          if (!v1.ok) {
+            d.stepError = v1.error;
+            render();
+            return;
+          }
+        } else if (d.step === 2) {
+          var v2 = validateOptionalTextField(d.t);
+          if (!v2.ok) {
+            d.stepError = v2.error;
+            render();
+            return;
+          }
+        } else if (d.step === 3) {
+          if (String(d.bodyCustom || '').trim()) {
+            if (!addCustomFeeling('body', true)) return;
+          }
+        } else if (d.step === 4) {
+          if (String(d.soulCustom || '').trim()) {
+            if (!addCustomFeeling('soul', true)) return;
+          }
+          if (Object.keys(d.bodyMap).length === 0 && Object.keys(d.soulMap).length === 0) {
+            d.stepError = 'Выберите или впишите хотя бы одно чувство души или реакцию тела.';
+            d.stepNotice = '';
+            render();
+            return;
+          }
+        }
+      }
+
+      d.stepError = '';
+      d.stepNotice = '';
+      d.step = nextStep;
       render();
-      if (state.diary.mode === 'new') {
+
+      if (d.mode === 'new') {
         var draftObj = buildDraftPayload();
         state.draft = draftObj;
         apiCall('save_draft', { draft: draftObj });
@@ -928,39 +1519,54 @@
         }
       }
       state.diary.started = false;
+      state.diary.stepError = '';
+      state.diary.stepNotice = '';
       render();
     }
 
-    function toggleBodyFeeling(name) {
+    function toggleBodyFeeling(idx) {
       syncCurrentStepInput();
+      var name = state.dictionaries.bodyFeelings[idx];
+      if (!name) return;
       if (state.diary.bodyMap.hasOwnProperty(name)) {
         delete state.diary.bodyMap[name];
       } else {
         state.diary.bodyMap[name] = 5;
       }
+      state.diary.stepError = '';
       render();
     }
 
-    function setBodyScore(name, val) {
-      state.diary.bodyMap[name] = Number(val);
-      var lbl = document.getElementById('bscore_' + encodeURIComponent(name));
-      if (lbl) lbl.textContent = Number(val) > 0 ? (val + ' / 10') : 'без оценки';
+    function removeFeelingByKey(kind, encodedName) {
+      syncCurrentStepInput();
+      var name = decodeURIComponent(encodedName);
+      var map = kind === 'body' ? state.diary.bodyMap : state.diary.soulMap;
+      delete map[name];
+      render();
     }
 
-    function toggleSoulFeeling(name) {
+    function setFeelingScoreByKey(kind, encodedName, val) {
+      var name = decodeURIComponent(encodedName);
+      var num = Number(val);
+      var map = kind === 'body' ? state.diary.bodyMap : state.diary.soulMap;
+      map[name] = num;
+      var prefix = kind === 'body' ? 'bscore_' : 'sscore_';
+      var lbl = document.getElementById(prefix + encodedName);
+      if (lbl) lbl.textContent = num > 0 ? (num + ' / 10') : 'без оценки';
+    }
+
+    function toggleSoulFeeling(pageIdx, itemIdx) {
       syncCurrentStepInput();
+      var page = state.dictionaries.soulPages[pageIdx];
+      var name = page && page.items[itemIdx];
+      if (!name) return;
       if (state.diary.soulMap.hasOwnProperty(name)) {
         delete state.diary.soulMap[name];
       } else {
         state.diary.soulMap[name] = 5;
       }
+      state.diary.stepError = '';
       render();
-    }
-
-    function setSoulScore(name, val) {
-      state.diary.soulMap[name] = Number(val);
-      var lbl = document.getElementById('sscore_' + encodeURIComponent(name));
-      if (lbl) lbl.textContent = Number(val) > 0 ? (val + ' / 10') : 'без оценки';
     }
 
     function setSoulPage(idx) {
@@ -971,21 +1577,48 @@
 
     async function submitDiaryEntry() {
       syncCurrentStepInput();
+      var d = state.diary;
+
+      var vA = validateOptionalTextField(d.a);
+      if (!vA.ok) {
+        d.stepError = vA.error;
+        render();
+        return;
+      }
+      var vS = validateOptionalTextField(d.s);
+      if (!vS.ok) {
+        d.stepError = 'Шаг 1 (Ситуация): ' + vS.error;
+        render();
+        return;
+      }
+      var vT = validateOptionalTextField(d.t);
+      if (!vT.ok) {
+        d.stepError = 'Шаг 2 (Мысли): ' + vT.error;
+        render();
+        return;
+      }
+      if (Object.keys(d.bodyMap).length === 0 && Object.keys(d.soulMap).length === 0) {
+        d.stepError = 'Выберите или впишите хотя бы одно чувство души или реакцию тела (шаги 3–4).';
+        render();
+        return;
+      }
+
       if (state.busy) return;
       state.busy = true;
+      d.stepError = '';
       render();
 
       var payload = {
-        s: state.diary.s.trim() || '—',
-        t: state.diary.t.trim() || '—',
-        b: serializeFeelingMap(state.diary.bodyMap, state.diary.bodyCustom),
-        e: serializeFeelingMap(state.diary.soulMap, state.diary.soulCustom),
-        a: state.diary.a.trim() || '—'
+        s: d.s.trim() || '—',
+        t: d.t.trim() || '—',
+        b: serializeFeelingMap(d.bodyMap),
+        e: serializeFeelingMap(d.soulMap),
+        a: d.a.trim() || '—'
       };
 
       var res;
-      if (state.diary.mode === 'edit' && state.diary.editRow) {
-        payload.row = state.diary.editRow;
+      if (d.mode === 'edit' && d.editRow) {
+        payload.row = d.editRow;
         res = await apiCall('update_entry', payload);
       } else {
         res = await apiCall('save_entry', payload);
@@ -993,17 +1626,52 @@
 
       state.busy = false;
       if (!res.ok) {
+        if (res.serverNowMs) syncClock(res.serverNowMs);
+        if (res.code === 'COOLDOWN' && res.editableEntry) {
+          state.editableEntry = res.editableEntry;
+          state.diary = createEmptyDiary();
+          showToast(res.error || 'Пока можно дополнить текущую запись');
+          render();
+          return;
+        }
+        d.stepError = res.error || 'Не удалось сохранить запись';
         showToast(res.error || 'Не удалось сохранить запись');
         render();
         return;
       }
 
+      if (res.serverNowMs) syncClock(res.serverNowMs);
       state.editableEntry = res.entry;
-      if (state.diary.mode === 'new') state.draft = null;
+      if (d.mode === 'new') state.draft = null;
       state.diary = createEmptyDiary();
-      state.history = null; // сбросим кэш истории для обновления
+      state.history = null;
       showToast('Запись надёжно сохранена');
       render();
+    }
+
+    function renderSelectedScoresBox(kind, mapObj, titleText) {
+      var keys = Object.keys(mapObj || {});
+      if (!keys.length) return '';
+      var prefix = kind === 'body' ? 'bscore_' : 'sscore_';
+      var out = '<div class="selected-box"><div class="muted"><strong>' + esc(titleText) + '</strong></div>';
+      for (var i = 0; i < keys.length; i++) {
+        var name = keys[i];
+        var val = Number(mapObj[name]);
+        var encName = encodeURIComponent(name);
+        out +=
+          '<div class="score-item">' +
+            '<div class="row-between">' +
+              '<span>' + esc(name) + '</span>' +
+              '<div class="row" style="gap:4px;">' +
+                '<span class="score-val" id="' + prefix + encName + '">' + (val > 0 ? (val + ' / 10') : 'без оценки') + '</span>' +
+                '<button type="button" class="score-remove-btn" title="Удалить" onclick="removeFeelingByKey(\'' + kind + '\', \'' + encName + '\')">×</button>' +
+              '</div>' +
+            '</div>' +
+            '<input type="range" min="0" max="10" value="' + val + '" oninput="setFeelingScoreByKey(\'' + kind + '\', \'' + encName + '\', this.value)">' +
+          '</div>';
+      }
+      out += '</div>';
+      return out;
     }
 
     function renderDiaryTab() {
@@ -1011,34 +1679,54 @@
 
       // Стартовый экран дневника
       if (!d.started) {
-        var html =
-          '<div class="card">' +
-            '<h2>Новая запись в дневнике</h2>' +
-            '<p class="muted" style="margin:0 0 14px;">Пять спокойных шагов: ситуация, мысли, реакция тела, чувство души и ваш следующий шаг.</p>' +
-            '<button class="btn btn-primary btn-block" onclick="startNewDiary()">✍️ Начать новую запись</button>' +
-          '</div>';
+        var cooldownRem = getDiaryCooldownRemainingMs();
+        var html = '';
 
-        if (state.draft) {
-          html +=
-            '<div class="card card-soft">' +
-              '<div class="row-between">' +
-                '<div><strong>Есть незавершённый черновик</strong><div class="muted">Вы остановились на шаге ' + esc(state.draft.step || 1) + ' из 5</div></div>' +
-                '<button class="btn btn-secondary btn-sm" onclick="resumeDraft()">Продолжить</button>' +
-              '</div>' +
-            '</div>';
-        }
-
-        if (state.editableEntry) {
-          var le = state.editableEntry;
+        if (cooldownRem > 0 && state.editableEntry) {
+          var ce = state.editableEntry;
           html +=
             '<div class="card">' +
-              '<div class="row-between">' +
-                '<div><strong>Последняя запись</strong><div class="muted">' + esc(le.date) + '</div></div>' +
-                '<button class="btn btn-outline btn-sm" onclick="startEditLastEntry()">Дополнить</button>' +
+              '<h2>Текущая запись</h2>' +
+              '<p class="muted" style="margin:0 0 12px;">В первые ' + esc(state.diaryCooldownMins) + ' минут после сохранения вы можете дополнить или уточнить эту ситуацию.</p>' +
+              '<button class="btn btn-primary btn-block" onclick="startEditLastEntry()">✏️ Дополнить текущую запись</button>' +
+              '<div class="cooldown-note" id="cooldownNote">' + esc(formatCooldownText(cooldownRem)) + '</div>' +
+              '<div class="selected-box mt-12">' +
+                '<div class="muted" style="font-weight:600;color:var(--primary-dark);">' + esc(ce.date) + '</div>' +
+                '<div class="entry-line"><span class="entry-lbl">Ситуация:</span> ' + esc(ce.data.s || '—') + '</div>' +
+                '<div class="entry-line"><span class="entry-lbl">Реакция тела:</span> ' + esc(ce.data.b || '—') + '</div>' +
+                '<div class="entry-line"><span class="entry-lbl">Чувство души:</span> ' + esc(ce.data.e || '—') + '</div>' +
               '</div>' +
-              '<div class="entry-field"><strong>Чувство души</strong>' + esc(le.data.e) + '</div>' +
-              '<div class="entry-field"><strong>Реакция тела</strong>' + esc(le.data.b) + '</div>' +
             '</div>';
+        } else {
+          html +=
+            '<div class="card">' +
+              '<h2>Новая запись в дневнике</h2>' +
+              '<p class="muted" style="margin:0 0 14px;">Пять спокойных шагов: ситуация, мысли, реакция тела, чувство души и ваш следующий шаг.</p>' +
+              '<button class="btn btn-primary btn-block" onclick="startNewDiary()">✍️ Начать новую запись</button>' +
+            '</div>';
+
+          if (state.draft) {
+            html +=
+              '<div class="card card-soft">' +
+                '<div class="row-between">' +
+                  '<div><strong>Есть незавершённый черновик</strong><div class="muted">Вы остановились на шаге ' + esc(state.draft.step || 1) + ' из 5</div></div>' +
+                  '<button class="btn btn-secondary btn-sm" onclick="resumeDraft()">Продолжить</button>' +
+                '</div>' +
+              '</div>';
+          }
+
+          if (state.editableEntry) {
+            var le = state.editableEntry;
+            html +=
+              '<div class="card">' +
+                '<div class="row-between">' +
+                  '<div><strong>Последняя запись</strong><div class="muted">' + esc(le.date) + '</div></div>' +
+                  '<button class="btn btn-outline btn-sm" onclick="startEditLastEntry()">Дополнить</button>' +
+                '</div>' +
+                '<div class="entry-line"><span class="entry-lbl">Чувство души:</span> ' + esc(le.data.e || '—') + '</div>' +
+                '<div class="entry-line"><span class="entry-lbl">Реакция тела:</span> ' + esc(le.data.b || '—') + '</div>' +
+              '</div>';
+          }
         }
 
         html +=
@@ -1059,49 +1747,50 @@
         dots += '<div class="step-dot ' + cls + '"></div>';
       }
 
+      var errHtml = '<div id="stepErrBox" class="field-error ' + (d.stepError ? '' : 'hidden') + '">' + esc(d.stepError) + '</div>';
+      var noticeHtml = d.stepNotice ? ('<div class="field-notice">' + esc(d.stepNotice) + '</div>') : '';
+
       var stepBody = '';
       if (d.step === 1) {
+        var lenS = d.s.length;
         stepBody =
           '<div class="step-label">Шаг 1 из 5 · Ситуация</div>' +
           '<h2>Что произошло?</h2>' +
-          '<p class="muted" style="margin:0 0 10px;">Опишите событие, разговор или момент, который запустил переживание.</p>' +
-          '<textarea id="inpSit" placeholder="Например: получил неоднозначное сообщение от коллеги…">' + esc(d.s) + '</textarea>';
+          '<p class="muted" style="margin:0 0 10px;">Опишите событие, разговор или момент, который запустил переживание. Поле можно оставить пустым.</p>' +
+          '<textarea id="inpSit" class="' + (d.stepError ? 'input-err' : '') + '" oninput="onTextAreaInput(\'s\', this)" placeholder="Например: получил неоднозначное сообщение от коллеги…">' + esc(d.s) + '</textarea>' +
+          '<div class="field-meta"><span class="muted">До ' + TEXT_FIELD_MAX_LEN + ' символов</span><span class="char-counter ' + (lenS > TEXT_FIELD_MAX_LEN ? 'over' : '') + '" id="cnt_s">' + lenS + ' / ' + TEXT_FIELD_MAX_LEN + '</span></div>' +
+          errHtml;
       } else if (d.step === 2) {
+        var lenT = d.t.length;
         stepBody =
           '<div class="step-label">Шаг 2 из 5 · Мысли</div>' +
           '<h2>О чём вы подумали?</h2>' +
-          '<p class="muted" style="margin:0 0 10px;">Какие автоматические мысли или образы промелькнули в голове?</p>' +
-          '<textarea id="inpTho" placeholder="Например: кажется, мной недовольны, я снова сделал что-то не так…">' + esc(d.t) + '</textarea>';
+          '<p class="muted" style="margin:0 0 10px;">Какие автоматические мысли или образы промелькнули в голове? Поле можно оставить пустым.</p>' +
+          '<textarea id="inpTho" class="' + (d.stepError ? 'input-err' : '') + '" oninput="onTextAreaInput(\'t\', this)" placeholder="Например: кажется, мной недовольны, я снова сделал что-то не так…">' + esc(d.t) + '</textarea>' +
+          '<div class="field-meta"><span class="muted">До ' + TEXT_FIELD_MAX_LEN + ' символов</span><span class="char-counter ' + (lenT > TEXT_FIELD_MAX_LEN ? 'over' : '') + '" id="cnt_t">' + lenT + ' / ' + TEXT_FIELD_MAX_LEN + '</span></div>' +
+          errHtml;
       } else if (d.step === 3) {
         var bChips = '';
         var list = state.dictionaries.bodyFeelings || [];
         for (var bi = 0; bi < list.length; bi++) {
           var bName = list[bi];
           var isSel = d.bodyMap.hasOwnProperty(bName);
-          bChips += '<button type="button" class="chip ' + (isSel ? 'selected' : '') + '" onclick="toggleBodyFeeling(\'' + esc(bName) + '\')">' + esc(bName) + '</button>';
+          bChips += '<button type="button" class="chip ' + (isSel ? 'selected' : '') + '" onclick="toggleBodyFeeling(' + bi + ')">' + esc(bName) + '</button>';
         }
-        var bScores = '';
-        var bKeys = Object.keys(d.bodyMap);
-        if (bKeys.length) {
-          bScores += '<div class="selected-box"><div class="muted"><strong>Интенсивность реакции тела (0 — без оценки, 1–10 — сила):</strong></div>';
-          for (var bk = 0; bk < bKeys.length; bk++) {
-            var bn = bKeys[bk];
-            var bv = d.bodyMap[bn];
-            bScores +=
-              '<div class="score-item">' +
-                '<div class="row-between"><span>' + esc(bn) + '</span><span class="score-val" id="bscore_' + encodeURIComponent(bn) + '">' + (bv > 0 ? (bv + ' / 10') : 'без оценки') + '</span></div>' +
-                '<input type="range" min="0" max="10" value="' + bv + '" oninput="setBodyScore(\'' + esc(bn) + '\', this.value)">' +
-              '</div>';
-          }
-          bScores += '</div>';
-        }
+        var bScores = renderSelectedScoresBox('body', d.bodyMap, 'Интенсивность реакции тела (0 — без оценки, 1–10 — сила):');
         stepBody =
           '<div class="step-label">Шаг 3 из 5 · Реакция тела</div>' +
           '<h2>Как откликнулось тело?</h2>' +
-          '<p class="muted" style="margin:0 0 10px;">Выберите одно или несколько ощущений и при желании оцените их силу.</p>' +
+          '<p class="muted" style="margin:0 0 10px;">Выберите ощущения кнопками или впишите свои — силу можно оценить ползунком.</p>' +
           '<div class="row-wrap">' + bChips + '</div>' +
           bScores +
-          '<div class="mt-12"><input type="text" id="inpBodyCustom" placeholder="Или впишите свою реакцию тела…" value="' + esc(d.bodyCustom) + '"></div>';
+          '<div class="mt-12 custom-add-row">' +
+            '<input type="text" id="inpBodyCustom" class="' + (d.stepError ? 'input-err' : '') + '" placeholder="Впишите свою реакцию тела…" value="' + esc(d.bodyCustom) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addCustomFeeling(\'body\',false);}">' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="addCustomFeeling(\'body\', false)">Добавить</button>' +
+          '</div>' +
+          '<div class="muted" style="margin-top:5px;font-size:12px;">Можно несколько через запятую (до ' + FEELINGS_MAX_SIG_WORDS + ' значимых слов).</div>' +
+          noticeHtml +
+          errHtml;
       } else if (d.step === 4) {
         var pages = state.dictionaries.soulPages || [];
         var subTabs = '';
@@ -1113,37 +1802,32 @@
         for (var si = 0; si < curItems.length; si++) {
           var sName = curItems[si];
           var sSel = d.soulMap.hasOwnProperty(sName);
-          sChips += '<button type="button" class="chip ' + (sSel ? 'selected' : '') + '" onclick="toggleSoulFeeling(\'' + esc(sName) + '\')">' + esc(sName) + '</button>';
+          sChips += '<button type="button" class="chip ' + (sSel ? 'selected' : '') + '" onclick="toggleSoulFeeling(' + d.soulPageIdx + ',' + si + ')">' + esc(sName) + '</button>';
         }
-        var sScores = '';
-        var sKeys = Object.keys(d.soulMap);
-        if (sKeys.length) {
-          sScores += '<div class="selected-box"><div class="muted"><strong>Выбранные чувства души (0 — без оценки, 1–10 — сила):</strong></div>';
-          for (var sk = 0; sk < sKeys.length; sk++) {
-            var sn = sKeys[sk];
-            var sv = d.soulMap[sn];
-            sScores +=
-              '<div class="score-item">' +
-                '<div class="row-between"><span>' + esc(sn) + '</span><span class="score-val" id="sscore_' + encodeURIComponent(sn) + '">' + (sv > 0 ? (sv + ' / 10') : 'без оценки') + '</span></div>' +
-                '<input type="range" min="0" max="10" value="' + sv + '" oninput="setSoulScore(\'' + esc(sn) + '\', this.value)">' +
-              '</div>';
-          }
-          sScores += '</div>';
-        }
+        var sScores = renderSelectedScoresBox('soul', d.soulMap, 'Выбранные чувства души (0 — без оценки, 1–10 — сила):');
         stepBody =
           '<div class="step-label">Шаг 4 из 5 · Чувство души</div>' +
           '<h2>Что вы сейчас чувствуете?</h2>' +
-          '<p class="muted" style="margin:0 0 10px;">Переключайте группы чувств и выбирайте подходящие.</p>' +
+          '<p class="muted" style="margin:0 0 10px;">Переключайте группы и выбирайте чувства или впишите свои. Хотя бы одно чувство (тела или души) обязательно.</p>' +
           '<div class="subtabs">' + subTabs + '</div>' +
           '<div class="row-wrap">' + sChips + '</div>' +
           sScores +
-          '<div class="mt-12"><input type="text" id="inpSoulCustom" placeholder="Или впишите своё чувство души…" value="' + esc(d.soulCustom) + '"></div>';
+          '<div class="mt-12 custom-add-row">' +
+            '<input type="text" id="inpSoulCustom" class="' + (d.stepError ? 'input-err' : '') + '" placeholder="Впишите своё чувство души…" value="' + esc(d.soulCustom) + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addCustomFeeling(\'soul\',false);}">' +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="addCustomFeeling(\'soul\', false)">Добавить</button>' +
+          '</div>' +
+          '<div class="muted" style="margin-top:5px;font-size:12px;">Можно несколько через запятую (до ' + FEELINGS_MAX_SIG_WORDS + ' значимых слов).</div>' +
+          noticeHtml +
+          errHtml;
       } else if (d.step === 5) {
+        var lenA = d.a.length;
         stepBody =
           '<div class="step-label">Шаг 5 из 5 · Действие и поддержка</div>' +
           '<h2>Что вы сделали или хотите сделать?</h2>' +
-          '<p class="muted" style="margin:0 0 10px;">Как вы отреагировали — и какой маленький бережный шаг может помочь сейчас?</p>' +
-          '<textarea id="inpAct" placeholder="Например: сделал паузу, выпил воды и решил уточнить детали завтра…">' + esc(d.a) + '</textarea>';
+          '<p class="muted" style="margin:0 0 10px;">Как вы отреагировали — и какой маленький бережный шаг может помочь сейчас? Поле можно оставить пустым.</p>' +
+          '<textarea id="inpAct" class="' + (d.stepError ? 'input-err' : '') + '" oninput="onTextAreaInput(\'a\', this)" placeholder="Например: сделал паузу, выпил воды и решил уточнить детали завтра…">' + esc(d.a) + '</textarea>' +
+          '<div class="field-meta"><span class="muted">До ' + TEXT_FIELD_MAX_LEN + ' символов</span><span class="char-counter ' + (lenA > TEXT_FIELD_MAX_LEN ? 'over' : '') + '" id="cnt_a">' + lenA + ' / ' + TEXT_FIELD_MAX_LEN + '</span></div>' +
+          errHtml;
       }
 
       var navBtns = '';
@@ -1175,34 +1859,105 @@
     }
 
     // =========================================================================
-    // ВКЛАДКА 2: ТЕРМОМЕТР ЧУВСТВ
+    // ВКЛАДКА 2: ТЕРМОМЕТР ЧУВСТВ (МГНОВЕННЫЙ ОТКЛИК + ФОНОВОЕ СОХРАНЕНИЕ)
     // =========================================================================
     function selectThermoCat(idx) {
       state.thermoSelectedCat = idx;
       render();
     }
 
-    async function saveThermoStep(catIdx, stepIdx) {
-      if (state.busy) return;
-      state.busy = true;
-      render();
+    function saveThermoStep(catIdx, stepIdx) {
+      var cats = state.dictionaries.thermoCategories || [];
+      var cObj = cats[catIdx];
+      var st = cObj && cObj.steps[stepIdx];
+      if (!cObj || !st) return;
 
-      var res = await apiCall('save_thermo', { catIdx: catIdx, stepIdx: stepIdx });
-      state.busy = false;
-      if (!res.ok) {
-        showToast(res.error || 'Не удалось сохранить отметку');
-        render();
-        return;
+      var nowMs = getNowMs();
+      var intervalMs = (Number(state.user && state.user.thermoInterval) || 15) * 60 * 1000;
+      var newItem = {
+        catIdx: catIdx,
+        cat: cObj.name,
+        stepIdx: stepIdx,
+        level: stepIdx + 1,
+        maxLevel: cObj.steps.length,
+        emoji: st.emoji,
+        label: st.label
+      };
+
+      // Мгновенно обновляем локальный результат на экране
+      var existing = state.thermoLastResult;
+      if (existing && existing.record && existing.record.ts > 0 && (nowMs - existing.record.ts) <= intervalMs) {
+        var itemsCopy = (existing.record.items || []).slice();
+        var replaced = false;
+        for (var i = 0; i < itemsCopy.length; i++) {
+          if (itemsCopy[i].cat === newItem.cat) {
+            itemsCopy[i] = newItem;
+            replaced = true;
+            break;
+          }
+        }
+        if (!replaced) itemsCopy.push(newItem);
+        state.thermoLastResult = {
+          mode: replaced ? 'updated' : 'merged',
+          date: existing.date,
+          record: { ts: existing.record.ts, updatedTs: nowMs, items: itemsCopy }
+        };
+      } else {
+        state.thermoLastResult = {
+          mode: 'created',
+          date: formatLocalUserDate(nowMs, state.user ? state.user.tz : 3),
+          record: { ts: nowMs, updatedTs: nowMs, items: [newItem] }
+        };
       }
 
       state.thermoSelectedCat = null;
-      state.thermoLastResult = res.result;
+      state.thermoSyncStatus = 'saving';
+      state.thermoSyncError = '';
+      state.thermoLastFailedJob = null;
       state.history = null;
-      var msg = res.result.mode === 'created'
-        ? 'Отметка сохранена'
-        : (res.result.mode === 'merged' ? 'Добавлено к текущему замеру' : 'Интенсивность обновлена');
-      showToast(msg);
       render();
+
+      state.thermoQueue.push({ catIdx: catIdx, stepIdx: stepIdx });
+      processThermoQueue();
+    }
+
+    async function processThermoQueue() {
+      if (state.thermoSyncing) return;
+      state.thermoSyncing = true;
+
+      while (state.thermoQueue.length > 0) {
+        var job = state.thermoQueue.shift();
+        var res = await apiCall('save_thermo', job);
+        if (!res.ok) {
+          state.thermoSyncStatus = 'error';
+          state.thermoSyncError = res.error || 'Не удалось сохранить отметку. Проверьте интернет.';
+          state.thermoLastFailedJob = job;
+          state.thermoQueue = [];
+          showToast(state.thermoSyncError);
+          break;
+        }
+        if (res.serverNowMs) syncClock(res.serverNowMs);
+        if (state.thermoQueue.length === 0) {
+          state.thermoLastResult = res.result;
+          state.thermoSyncStatus = 'saved';
+          state.thermoSyncError = '';
+          state.history = null;
+        }
+      }
+
+      state.thermoSyncing = false;
+      if (state.tab === 'thermo') render();
+    }
+
+    function retryThermoSync() {
+      if (!state.thermoLastFailedJob) return;
+      var job = state.thermoLastFailedJob;
+      state.thermoLastFailedJob = null;
+      state.thermoSyncStatus = 'saving';
+      state.thermoSyncError = '';
+      render();
+      state.thermoQueue.push(job);
+      processThermoQueue();
     }
 
     function renderThermoTab() {
@@ -1213,9 +1968,9 @@
         for (var s = 0; s < cat.steps.length; s++) {
           var st = cat.steps[s];
           stepsHtml +=
-            '<button class="thermo-step-btn" ' + (state.busy ? 'disabled' : '') + ' onclick="saveThermoStep(' + state.thermoSelectedCat + ',' + s + ')">' +
+            '<button class="thermo-step-btn" onclick="saveThermoStep(' + state.thermoSelectedCat + ',' + s + ')">' +
               '<span>' + esc(st.emoji) + ' ' + esc(st.label) + '</span>' +
-              '<span class="muted">' + (s + 1) + ' / ' + cat.steps.length + '</span>' +
+              '<span class="muted">' + (s + 1) + ' из ' + cat.steps.length + '</span>' +
             '</button>';
         }
         return (
@@ -1245,12 +2000,35 @@
       if (state.thermoLastResult && state.thermoLastResult.record) {
         var items = state.thermoLastResult.record.items || [];
         var pills = items.map(function(it) {
-          return esc(it.emoji + ' ' + it.cat + ': ' + it.label + ' (' + it.level + '/' + it.maxLevel + ')');
+          return esc(it.emoji + ' ' + it.cat + ': ' + it.label + ' (' + it.level + ' из ' + it.maxLevel + ')');
         }).join('<br>');
+
+        var statusBadge = '';
+        if (state.thermoSyncStatus === 'saving') {
+          statusBadge = '<span class="sync-badge sync-saving">⏳ Сохраняем…</span>';
+        } else if (state.thermoSyncStatus === 'saved') {
+          statusBadge = '<span class="sync-badge sync-saved">✓ Сохранено</span>';
+        } else if (state.thermoSyncStatus === 'error') {
+          statusBadge = '<span class="sync-badge sync-error">⚠️ Ошибка</span>';
+        }
+
+        var retryBlock = '';
+        if (state.thermoSyncStatus === 'error') {
+          retryBlock =
+            '<div class="field-error mt-8">' +
+              esc(state.thermoSyncError) +
+              (state.thermoLastFailedJob ? ' <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px;padding:3px 8px;font-size:12px;" onclick="retryThermoSync()">Повторить</button>' : '') +
+            '</div>';
+        }
+
         recentHtml =
           '<div class="card card-soft">' +
-            '<strong>Текущий замер · ' + esc(state.thermoLastResult.date) + '</strong>' +
+            '<div class="row-between">' +
+              '<strong>Текущий замер · ' + esc(state.thermoLastResult.date) + '</strong>' +
+              statusBadge +
+            '</div>' +
             '<div style="margin-top:6px;font-size:14px;">' + pills + '</div>' +
+            retryBlock +
             '<div class="muted mt-8">В течение ' + esc(state.user.thermoInterval) + ' мин можно добавить ещё чувство к этому же замеру.</div>' +
           '</div>';
       }
@@ -1266,7 +2044,7 @@
     }
 
     // =========================================================================
-    // ВКЛАДКА 3: ИСТОРИЯ И ДИНАМИКА
+    // ВКЛАДКА 3: ИСТОРИЯ (КОМПАКТНАЯ) И ДИНАМИКА (ПОНЯТНАЯ)
     // =========================================================================
     async function loadHistory() {
       state.historyLoading = true;
@@ -1311,12 +2089,12 @@
           var en = entries[i];
           cards +=
             '<div class="card">' +
-              '<div class="muted" style="font-weight:600;color:var(--primary-dark);">' + esc(en.date) + '</div>' +
-              '<div class="entry-field"><strong>Ситуация</strong>' + esc(en.data.s) + '</div>' +
-              '<div class="entry-field"><strong>Мысли</strong>' + esc(en.data.t) + '</div>' +
-              '<div class="entry-field"><strong>Реакция тела</strong>' + esc(en.data.b) + '</div>' +
-              '<div class="entry-field"><strong>Чувство души</strong>' + esc(en.data.e) + '</div>' +
-              '<div class="entry-field"><strong>Действие / Вывод</strong>' + esc(en.data.a) + '</div>' +
+              '<div class="muted" style="font-weight:600;color:var(--primary-dark);margin-bottom:4px;">' + esc(en.date) + '</div>' +
+              '<div class="entry-line"><span class="entry-lbl">Ситуация:</span> ' + esc(en.data.s || '—') + '</div>' +
+              '<div class="entry-line"><span class="entry-lbl">Мысли:</span> ' + esc(en.data.t || '—') + '</div>' +
+              '<div class="entry-line"><span class="entry-lbl">Реакция тела:</span> ' + esc(en.data.b || '—') + '</div>' +
+              '<div class="entry-line"><span class="entry-lbl">Чувство души:</span> ' + esc(en.data.e || '—') + '</div>' +
+              '<div class="entry-line"><span class="entry-lbl">Действие / Вывод:</span> ' + esc(en.data.a || '—') + '</div>' +
             '</div>';
         }
         return tabs + cards;
@@ -1331,7 +2109,7 @@
         for (var j = 0; j < recs.length; j++) {
           var r = recs[j];
           var lines = (r.data.items || []).map(function(it) {
-            return '<div>' + esc(it.emoji + ' ' + it.cat + ' — ' + it.label) + ' <span class="muted">(' + it.level + '/' + it.maxLevel + ')</span></div>';
+            return '<div>' + esc(it.emoji + ' ' + it.cat + ' — ' + it.label) + ' <span class="muted">(' + it.level + ' из ' + it.maxLevel + ')</span></div>';
           }).join('');
           tCards +=
             '<div class="card">' +
@@ -1342,36 +2120,41 @@
         return tabs + tCards;
       }
 
-      // Динамика
+      // Экран «Динамика» (два визуально разделённых блока, до 7 последних за последний месяц)
       var dd = state.history.diaryDynamics;
       var td = state.history.thermoDynamics;
       var dynHtml = '';
 
-      dynHtml += '<div class="card"><h2>Динамика дневника</h2>';
+      dynHtml += '<div class="card dyn-card-diary">';
+      dynHtml += '<div class="dyn-block-head"><span style="font-size:20px;">✍️</span><h2>Динамика дневника</h2></div>';
       if (!dd || !dd.ready) {
-        dynHtml += '<p class="muted">Для расчёта динамики нужно минимум 2 записи в дневнике (сейчас: ' + esc(dd ? dd.count : 0) + ').</p>';
+        dynHtml += '<p class="muted" style="margin:0;">Для расчёта динамики нужно минимум 2 записи за последний месяц (сейчас: ' + esc(dd ? dd.count : 0) + ').</p>';
       } else {
-        dynHtml += '<p class="muted" style="margin:0 0 10px;">Устойчивые состояния (встречаются более чем в половине из последних ' + dd.windowSize + ' записей):</p>';
+        dynHtml += '<p class="muted" style="margin:0 0 12px;">По последним ' + dd.windowSize + ' записям за последний месяц (показываем то, что встречалось чаще половины раз):</p>';
         dynHtml += '<h3>Чувства души</h3>';
-        dynHtml += renderDynList(dd.soul, 'Повторяющихся чувств души выше порога 50% пока нет — состояние разнообразное.');
-        dynHtml += '<h3 class="mt-12">Реакции тела</h3>';
-        dynHtml += renderDynList(dd.body, 'Повторяющихся телесных реакций выше порога 50% пока нет.');
+        dynHtml += renderDynDiaryList(dd.soul, 'Чувство', 'Повторяющихся чувств души выше порога 50% пока нет — состояние разнообразное.');
+        dynHtml += '<h3 class="mt-16">Реакции тела</h3>';
+        dynHtml += renderDynDiaryList(dd.body, 'Реакция тела', 'Повторяющихся телесных реакций выше порога 50% пока нет — состояние разнообразное.');
       }
       dynHtml += '</div>';
 
-      dynHtml += '<div class="card"><h2>Динамика термометра</h2>';
+      dynHtml += '<div class="card dyn-card-thermo">';
+      dynHtml += '<div class="dyn-block-head"><span style="font-size:20px;">🌡️</span><h2>Динамика термометра</h2></div>';
       if (!td || !td.ready) {
-        dynHtml += '<p class="muted">Для расчёта динамики нужно минимум 2 замера термометра (сейчас: ' + esc(td ? td.count : 0) + ').</p>';
+        dynHtml += '<p class="muted" style="margin:0;">Для расчёта динамики нужно минимум 2 замера за последний месяц (сейчас: ' + esc(td ? td.count : 0) + ').</p>';
       } else if (!td.items.length) {
-        dynHtml += '<p class="muted">За последние ' + td.windowSize + ' замеров ни одна категория не преобладала более чем в 50% случаев.</p>';
+        dynHtml += '<p class="muted" style="margin:0;">За последние ' + td.windowSize + ' замеров за последний месяц ни одна категория не преобладала чаще половины раз — состояние разнообразное.</p>';
       } else {
+        dynHtml += '<p class="muted" style="margin:0 0 10px;">По последним ' + td.windowSize + ' замерам за последний месяц (показываем категории, которые встречались чаще половины раз):</p>';
+        dynHtml += '<div class="dyn-col-head"><span>Категория</span><span>Количество указаний</span></div>';
         for (var k = 0; k < td.items.length; k++) {
           var ti = td.items[k];
+          var freqText = pluralRaz(ti.count) + ' из ' + pluralOfRecords(ti.total, 'thermo');
           dynHtml +=
             '<div class="dyn-row">' +
-              '<div class="row-between"><strong>' + esc(ti.cat) + '</strong><span class="muted">' + ti.count + ' из ' + ti.total + ' (' + ti.pct + '%)</span></div>' +
-              '<div class="muted" style="margin-top:3px;">Средний уровень: ' + ti.avgLevel + '/' + ti.maxLevel + ' · Пик: ' + esc(ti.peakEmoji + ' ' + ti.peakLabel) + '</div>' +
-              '<div class="bar-track"><div class="bar-fill" style="width:' + ti.pct + '%"></div></div>' +
+              '<div class="row-between"><strong>' + esc(ti.cat) + '</strong><span class="muted">' + esc(freqText) + '</span></div>' +
+              '<div class="muted" style="margin-top:3px;">Средняя сила: ' + esc(formatRuNum(ti.avgLevel)) + ' из ' + ti.maxLevel + ' · Самое сильное: ' + esc(ti.peakEmoji) + '</div>' +
+              '<div class="bar-track"><div class="bar-fill-thermo" style="width:' + ti.pct + '%"></div></div>' +
             '</div>';
         }
       }
@@ -1380,21 +2163,22 @@
       return tabs + dynHtml;
     }
 
-    function renderDynList(items, emptyText) {
+    function renderDynDiaryList(items, leftHeadLabel, emptyText) {
       if (!items || !items.length) {
-        return '<p class="muted">' + esc(emptyText) + '</p>';
+        return '<p class="muted" style="margin:0;">' + esc(emptyText) + '</p>';
       }
-      var out = '';
+      var out = '<div class="dyn-col-head"><span>' + esc(leftHeadLabel) + '</span><span>Количество указаний</span></div>';
       for (var i = 0; i < items.length; i++) {
         var it = items[i];
         var pct = Math.round((it.count / it.total) * 100);
+        var freqText = pluralRaz(it.count) + ' из ' + pluralOfRecords(it.total, 'entries');
         var scoreInfo = it.avgScore !== null
-          ? (' · Средняя сила: ' + it.avgScore + '/10 (пик ' + it.peakScore + ')')
+          ? ('Средняя сила: ' + formatRuNum(it.avgScore) + ' из 10 · Максимум: ' + it.peakScore)
           : '';
         out +=
           '<div class="dyn-row">' +
-            '<div class="row-between"><strong>' + esc(it.name) + '</strong><span class="muted">' + it.count + ' из ' + it.total + ' (' + pct + '%)</span></div>' +
-            (scoreInfo ? '<div class="muted" style="margin-top:2px;">' + esc(scoreInfo.slice(3)) + '</div>' : '') +
+            '<div class="row-between"><strong>' + esc(it.name) + '</strong><span class="muted">' + esc(freqText) + '</span></div>' +
+            (scoreInfo ? '<div class="muted" style="margin-top:3px;">' + esc(scoreInfo) + '</div>' : '') +
             '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
           '</div>';
       }
@@ -1436,8 +2220,13 @@
     function addQuickTime(tStr) {
       var inp = document.getElementById('setRem');
       if (!inp) return;
+      state.settingsRemError = '';
+      var errEl = document.getElementById('remErrBox');
+      if (errEl) errEl.classList.add('hidden');
+      inp.classList.remove('input-err');
+
       var cur = inp.value.trim();
-      if (!cur || cur.toUpperCase() === 'OFF') {
+      if (!cur || cur.toUpperCase() === 'OFF' || cur === '0') {
         inp.value = tStr;
         return;
       }
@@ -1445,22 +2234,35 @@
       var idx = list.indexOf(tStr);
       if (idx === -1) list.push(tStr);
       else list.splice(idx, 1);
-      inp.value = list.length ? list.join(', ') : 'OFF';
+      inp.value = list.length ? list.join(', ') : '';
     }
 
     async function saveSettingsForm() {
       if (state.busy) return;
       var tz = Number(document.getElementById('setTz').value);
       var remEl = document.getElementById('setRem');
-      var rem = remEl ? remEl.value.trim() : state.user.reminders;
+      var remRaw = remEl ? remEl.value.trim() : state.user.reminders;
       var thermoInt = Number(document.getElementById('setThermoInt').value);
       var diaryInt = Number(document.getElementById('setDiaryInt').value);
 
+      var remToSend = state.user.reminders;
+      if (state.user.msgAllowed && remEl) {
+        var vRem = validateRemindersInput(remRaw);
+        if (!vRem.ok) {
+          state.settingsRemError = vRem.error;
+          showToast('Проверьте формат времени напоминаний');
+          render();
+          return;
+        }
+        remToSend = vRem.value;
+      }
+
+      state.settingsRemError = '';
       state.busy = true;
       render();
       var res = await apiCall('save_settings', {
         tz: tz,
-        reminders: rem,
+        reminders: remToSend,
         msgAllowed: state.user.msgAllowed,
         thermoInterval: thermoInt,
         diaryInterval: diaryInt
@@ -1468,14 +2270,16 @@
       state.busy = false;
       if (res.ok) {
         Object.assign(state.user, res.user);
-        showToast('Настройки сохранены');
+        showToast(res.user.reminders === 'OFF' && state.user.msgAllowed ? 'Настройки сохранены (напоминания выкл.)' : 'Настройки сохранены');
       } else {
+        state.settingsRemError = res.error || '';
         showToast(res.error || 'Ошибка сохранения настроек');
       }
       render();
     }
 
     async function disableReminders() {
+      state.settingsRemError = '';
       var res = await apiCall('save_settings', { reminders: 'OFF', msgAllowed: state.user.msgAllowed });
       if (res.ok) {
         Object.assign(state.user, res.user);
@@ -1534,13 +2338,14 @@
           '<button class="btn btn-primary btn-block" onclick="requestGroupMessagesPermission()">🔔 Напоминать о дневнике</button>';
       } else {
         remBlock =
-          '<p class="muted" style="margin:0 0 8px;">Укажите удобное время (через запятую, например <strong>09:00, 21:00</strong>) или нажмите на готовые варианты:</p>' +
+          '<p class="muted" style="margin:0 0 8px;">Укажите удобное время в формате <strong>ЧЧ:ММ</strong> или <strong>ЧЧ.ММ</strong> (через запятую, например <strong>09:00, 21:00</strong>) или выберите готовые варианты:</p>' +
           '<div class="row-wrap" style="margin-bottom:8px;">' +
             '<button type="button" class="chip" onclick="addQuickTime(\'09:00\')">09:00</button>' +
             '<button type="button" class="chip" onclick="addQuickTime(\'14:00\')">14:00</button>' +
             '<button type="button" class="chip" onclick="addQuickTime(\'21:00\')">21:00</button>' +
           '</div>' +
-          '<input type="text" id="setRem" value="' + esc(u.reminders === 'OFF' ? '' : u.reminders) + '" placeholder="Например: 21:00">' +
+          '<input type="text" id="setRem" class="' + (state.settingsRemError ? 'input-err' : '') + '" value="' + esc(u.reminders === 'OFF' ? '' : u.reminders) + '" placeholder="Например: 21:00 (пусто или 0 — выкл.)">' +
+          '<div id="remErrBox" class="field-error ' + (state.settingsRemError ? '' : 'hidden') + '">' + esc(state.settingsRemError) + '</div>' +
           '<div class="row mt-8">' +
             '<button type="button" class="btn btn-outline btn-sm" onclick="disableReminders()">Отключить напоминания</button>' +
           '</div>';
@@ -1667,7 +2472,7 @@
     }
 
     // =========================================================================
-    // ЛОКАЛЬНЫЙ ДЕМО-РЕЖИМ (ТОЛЬКО ПРИ ПРОСМОТРЕ ФАЙЛА НА КОМПЬЮТЕРЕ ВНЕ ВК)
+    // ЛОКАЛЬНЫЙ ДЕМО-РЕЖИМ (ПРИ ПРОСМОТРЕ ФАЙЛА НА КОМПЬЮТЕРЕ ВНЕ ВК)
     // =========================================================================
     function demoApi(action, payload) {
       var dicts = {
@@ -1676,7 +2481,7 @@
           { title: 'Стыд / Вина', items: ['Вина','Смущение','Стыд','Растерянность'] },
           { title: 'Страх', items: ['Беспокойство','Волнение','Тревога','Страх'] },
           { title: 'Гнев', items: ['Досада','Раздражение','Злость','Обида'] },
-          { title: 'Тоска / Грусть', items: ['Грусть','Печаль','Одиночество','Усталость'] },
+          { title: 'Тоска / Грусть', items: ['Грусть','Печаль','Одиночество','Угнетённость'] },
           { title: 'Радость и ресурс', items: ['Благодарность','Интерес','Покой','Облегчение','Тепло'] }
         ],
         thermoCategories: [
@@ -1688,31 +2493,54 @@
           { name: 'Радость', steps: [{ emoji:'🟢', label:'Спокойствие' }, { emoji:'🟡', label:'Радость' }, { emoji:'🔴', label:'Восторг' }] }
         ],
         timeIntervals: [
-          { mins: 15, label: '15 мин' }, { mins: 60, label: '1 час' }, { mins: 180, label: '3 часа' }
+          { mins: 5, label: '5 мин' }, { mins: 15, label: '15 мин' }, { mins: 60, label: '1 час' }, { mins: 180, label: '3 часа' }
         ]
       };
       if (action === 'init') {
         return {
           ok: true,
+          serverNowMs: Date.now(),
+          diaryCooldownMins: DIARY_COOLDOWN_MINS,
           user: { userId: 'demo', tz: 3, reminders: 'OFF', msgAllowed: false, thermoInterval: 15, diaryInterval: 60, groupId: '0', isAdmin: true, serverTime: 'Демо-время (МСК)' },
           draft: null,
-          editableEntry: null,
+          editableEntry: demoStore.entries.length ? demoStore.entries[demoStore.entries.length - 1] : null,
           dictionaries: dicts
         };
       }
-      if (action === 'save_entry' || action === 'update_entry') {
-        return { ok: true, entry: { row: 2, date: 'Только что', ts: Date.now(), data: payload } };
+      if (action === 'save_entry') {
+        var now = Date.now();
+        var item = { row: demoStore.entries.length + 2, date: formatLocalUserDate(now, 3), ts: now, data: Object.assign({ ts: now }, payload) };
+        demoStore.entries.push(item);
+        return { ok: true, serverNowMs: now, entry: item };
+      }
+      if (action === 'update_entry') {
+        var last = demoStore.entries[demoStore.entries.length - 1];
+        if (last) Object.assign(last.data, payload);
+        return { ok: true, serverNowMs: Date.now(), entry: last || { row: 2, date: 'Только что', ts: Date.now(), data: payload } };
       }
       if (action === 'save_thermo') {
         var c = dicts.thermoCategories[payload.catIdx];
         var s = c.steps[payload.stepIdx];
-        return { ok: true, result: { mode: 'created', date: 'Только что', record: { items: [{ cat: c.name, level: payload.stepIdx + 1, maxLevel: c.steps.length, emoji: s.emoji, label: s.label }] } } };
+        var nowT = Date.now();
+        var newIt = { catIdx: payload.catIdx, cat: c.name, stepIdx: payload.stepIdx, level: payload.stepIdx + 1, maxLevel: c.steps.length, emoji: s.emoji, label: s.label };
+        var rec = { date: formatLocalUserDate(nowT, 3), ts: nowT, data: { ts: nowT, updatedTs: nowT, items: [newIt] } };
+        demoStore.thermo.push(rec);
+        return { ok: true, serverNowMs: nowT, result: { mode: 'created', date: rec.date, record: rec.data } };
       }
       if (action === 'get_history') {
-        return { ok: true, entries: [], thermo: [], diaryDynamics: { ready: false, count: 0 }, thermoDynamics: { ready: false, count: 0 } };
+        return {
+          ok: true,
+          entries: demoStore.entries,
+          thermo: demoStore.thermo,
+          diaryDynamics: { ready: false, count: demoStore.entries.length },
+          thermoDynamics: { ready: false, count: demoStore.thermo.length }
+        };
+      }
+      if (action === 'save_settings') {
+        return { ok: true, user: Object.assign({ serverTime: 'Демо-время (МСК)' }, payload) };
       }
       if (action === 'admin_stats') {
-        return { ok: true, stats: { totalUsers: 1, newWeek: 1, newMonth: 1, completedEver: 0, activeWeek: 0, activeMonth: 0, msgAllowedCount: 0, deleteEntriesCount: 0, deleteAccountCount: 0, groups: [] } };
+        return { ok: true, stats: { totalUsers: 1, newWeek: 1, newMonth: 1, completedEver: demoStore.entries.length ? 1 : 0, activeWeek: 0, activeMonth: 0, msgAllowedCount: 0, deleteEntriesCount: 0, deleteAccountCount: 0, groups: [] } };
       }
       return { ok: true, user: payload };
     }
