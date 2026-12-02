@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Дневник чувств</title>
+  <script src="https://cdn.jsdelivr.net/npm/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f4;
+      --surface: #ffffff;
+      --surface-soft: #edf3ee;
+      --primary: #5e7f6b;
+      --primary-dark: #486554;
+      --primary-light: #e2ece5;
+      --accent: #7a9c86;
+      --text: #223028;
+      --text-muted: #5d6f64;
+      --border: #d7e2da;
+      --danger: #b84a4a;
+      --danger-bg: #fbeeee;
+      --warn-bg: #fcf6e8;
+      --warn-text: #7a5c1d;
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow: 0 2px 10px rgba(34, 48, 40, 0.05);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: calc(12px + var(--safe-top)) 14px calc(86px + var(--safe-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 1px 0 0;
+    }
+
+    .demo-badge {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(94, 127, 107, 0.08);
+    }
+
+    .card-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 8px;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 15px;
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s, transform 0.05s;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fbfdfb;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .step-dot {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border);
+      transition: background 0.2s;
+    }
+    .step-dot.done { background: var(--accent); }
+    .step-dot.active { background: var(--primary); }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .chip.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .subtabs::-webkit-scrollbar { display: none; }
+
+    .subtab {
+      flex-shrink: 0;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .selected-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+    }
+
+    .score-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .score-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      margin: 6px 0 0;
+    }
+
+    .score-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .thermo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .thermo-cat {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .thermo-cat:hover {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .thermo-step-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 15px;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .thermo-step-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    .entry-field {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .entry-field strong {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .stat-num {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .dyn-row {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .dyn-row:last-child { border-bottom: none; }
+
+    .bar-track {
+      height: 7px;
+      background: var(--surface-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 99px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      z-index: 40;
+    }
+
+    .nav-btn {
+      flex: 1;
+      max-width: 110px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 10px;
+      font-family: inherit;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn.active {
+      color: var(--primary-dark);
+      background: var(--primary-light);
+    }
+
+    .center-screen {
+      text-align: center;
+      padding: 36px 18px;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #223028;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 90;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 24, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    }
+
+    .hidden { display: none !important; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="brand">
+        <img src="logo.jpg" class="brand-icon" style="object-fit:cover;" alt="">
+        <div>
+          <h1 class="brand-title">Дневник чувств</h1>
+          <p class="brand-sub" id="topSub">Бережное пространство самонаблюдения</p>
+        </div>
+      </div>
+      <span class="demo-badge hidden" id="demoBadge">Демо-режим</span>
+    </div>
+
+    <div id="mainContent">
+      <div class="card center-screen">
+        <div class="spinner"></div>
+        <div>Загружаем ваш дневник…</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav hidden" id="bottomNav">
+    <button class="nav-btn active" data-tab="diary" onclick="switchTab('diary')">
+      <span class="ico">✍️</span><span>Дневник</span>
+    </button>
+    <button class="nav-btn" data-tab="thermo" onclick="switchTab('thermo')">
+      <span class="ico">🌡️</span><span>Термометр</span>
+    </button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
+      <span class="ico">📈</span><span>История</span>
+    </button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span><span>Настройки</span>
+    </button>
+    <button class="nav-btn hidden" id="adminNavBtn" data-tab="admin" onclick="switchTab('admin')">
+      <span class="ico">🛡️</span><span>Админ</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // НАСТРОЙКИ ПОДКЛЮЧЕНИЯ (Замените ссылку ниже на свою из Google Apps Script)
+    // =========================================================================
+    var CONFIG = {
+      API_URL: 'https://script.google.com/macros/s/AKfycbzodyXLyri1qHCPfnyggyO9B7172gbrzXnxHMM4MZCH63FgkM7R0GnoW6Ac2Y6QPqLZ/exec',
+      DEFAULT_GROUP_ID: 0 // Необязательно: цифровой ID сообщества для напоминаний при прямом запуске
+    };
+
+    // Инициализация VK Bridge
+    (function initVkBridge() {
+      try {
+        if (window.vkBridge) {
+          vkBridge.send('VKWebAppInit');
+          vkBridge.send('VKWebAppSetViewSettings', {
+            status_bar_style: 'dark',
+            action_bar_color: '#f4f7f4'
+          }).catch(function() {});
+        }
+      } catch (e) {}
+    })();
+
+    // Глобальное состояние
+    var state = {
+      demoMode: false,
+      tab: 'diary',
+      historySubtab: 'entries',
+      user: null,
+      dictionaries: null,
+      draft: null,
+      editableEntry: null,
+      history: null,
+      historyLoading: false,
+      thermoSelectedCat: null,
+      thermoLastResult: null,
+      adminStats: null,
+      adminStatsLoading: false,
+      busy: false,
+      diary: createEmptyDiary()
+    };
+
+    function createEmptyDiary() {
+      return {
+        started: false,
+        mode: 'new',
+        editRow: null,
+        step: 1,
+        s: '',
+        t: '',
+        bodyMap: {},
+        bodyCustom: '',
+        soulMap: {},
+        soulCustom: '',
+        soulPageIdx: 0,
+        a: ''
+      };
+    }
+
+    // =========================================================================
+    // УТИЛИТЫ И СЕТЕВЫЕ ЗАПРОСЫ
+    // =========================================================================
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&' + 'amp;')
+        .replace(/</g, '&' + 'lt;')
+        .replace(/>/g, '&' + 'gt;')
+        .replace(/"/g, '&' + 'quot;')
+        .replace(/'/g, '&' + '#39;');
+    }
+
+    var toastTimer = null;
+    function showToast(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        el.classList.remove('show');
+      }, 2800);
+    }
+
+    function openConfirmModal(title, text, confirmLabel, isDanger, onConfirm) {
+      var box = document.getElementById('modalBox');
+      box.innerHTML =
+        '<h3>' + esc(title) + '</h3>' +
+        '<p class="muted" style="margin:6px 0 16px;font-size:14px;">' + esc(text) + '</p>' +
+        '<div class="row" style="justify-content:flex-end;">' +
+          '<button class="btn btn-outline btn-sm" id="modalCancelBtn">Отмена</button>' +
+          '<button class="btn ' + (isDanger ? 'btn-danger' : 'btn-primary') + ' btn-sm" id="modalOkBtn">' + esc(confirmLabel) + '</button>' +
+        '</div>';
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      document.getElementById('modalCancelBtn').onclick = closeModal;
+      document.getElementById('modalOkBtn').onclick = function() {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    async function apiCall(action, payload) {
+      if (state.demoMode) return demoApi(action, payload);
+      if (!CONFIG.API_URL || CONFIG.API_URL.indexOf('https://script.google.com/') !== 0) {
+        return {
+          ok: false,
+          error: 'В файле index.html ещё не указана ссылка на скрипт (API_URL).'
+        };
+      }
+      try {
+        var resp = await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: JSON.stringify({
+            launchParams: window.location.search || '',
+            action: action,
+            payload: payload || {}
+          })
+        });
+        var raw = await resp.text();
+        return JSON.parse(raw);
+      } catch (e) {
+        return {
+          ok: false,
+          error: 'Не удалось связаться с сервером таблицы. Проверьте интернет и настройки развёртывания (доступ «Все»).'
+        };
+      }
+    }
+
+    // =========================================================================
+    // ЗАГРУЗКА ПРИЛОЖЕНИЯ
+    // =========================================================================
+    async function boot() {
+      var hasVkParams = (window.location.search || '').indexOf('vk_user_id=') !== -1;
+      if (!hasVkParams && !state.demoMode) {
+        renderOutsideVk();
+        return;
+      }
+
+      var res = await apiCall('init', {});
+      if (!res.ok) {
+        renderErrorScreen(res.error || 'Не удалось загрузить дневник');
+        return;
+      }
+
+      state.user = res.user;
+      state.dictionaries = res.dictionaries;
+      state.draft = res.draft;
+      state.editableEntry = res.editableEntry;
+
+      document.getElementById('bottomNav').classList.remove('hidden');
+      if (state.user.isAdmin) {
+        document.getElementById('adminNavBtn').classList.remove('hidden');
+      }
+      if (state.demoMode) {
+        document.getElementById('demoBadge').classList.remove('hidden');
+      }
+      document.getElementById('topSub').textContent = 'Записи зашифрованы и видны только вам';
+      render();
+    }
+
+    function renderOutsideVk() {
+      document.getElementById('mainContent').innerHTML =
+        '<div class="card center-screen">' +
+          '<div style="font-size:36px;margin-bottom:8px;">🌿</div>' +
+          '<h2>Откройте приложение внутри ВКонтакте</h2>' +
+          '<p class="muted" style="margin:8px 0 18px;">Чтобы ваши записи надёжно шифровались и привязывались к вашему профилю, дневник работает внутри ВКонтакте.</p>' +
+          '<button class="btn btn-secondary btn-block" onclick="startDemoMode()">Открыть демо-просмотр (без сохранения)</button>' +
+        '</div>';
+    }
+
+    function renderErrorScreen(errText) {
+      document.getElementById('mainContent').innerHTML =
+        '<div class="card center-screen">' +
+          '<div style="font-size:32px;margin-bottom:8px;">⚠️</div>' +
+          '<h2>Не удалось открыть дневник</h2>' +
+          '<p class="muted" style="margin:8px 0 16px;">' + esc(errText) + '</p>' +
+          '<button class="btn btn-primary btn-block" onclick="boot()">Попробовать снова</button>' +
+        '</div>';
+    }
+
+    function startDemoMode() {
+      state.demoMode = true;
+      boot();
+    }
+
+    // =========================================================================
+    // НАВИГАЦИЯ
+    // =========================================================================
+    function switchTab(tab) {
+      state.tab = tab;
+      var btns = document.querySelectorAll('.nav-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
+      }
+      if (tab === 'history' && !state.history && !state.historyLoading) {
+        loadHistory();
+      }
+      if (tab === 'admin' && !state.adminStats && !state.adminStatsLoading) {
+        loadAdminStats();
+      }
+      render();
+    }
+
+    function render() {
+      var container = document.getElementById('mainContent');
+      if (state.tab === 'diary') container.innerHTML = renderDiaryTab();
+      else if (state.tab === 'thermo') container.innerHTML = renderThermoTab();
+      else if (state.tab === 'history') container.innerHTML = renderHistoryTab();
+      else if (state.tab === 'settings') container.innerHTML = renderSettingsTab();
+      else if (state.tab === 'admin') container.innerHTML = renderAdminTab();
+    }
+
+    // =========================================================================
+    // ВКЛАДКА 1: ДНЕВНИК (5 ШАГОВ)
+    // =========================================================================
+    function serializeFeelingMap(mapObj, customStr) {
+      var parts = [];
+      var keys = Object.keys(mapObj);
+      for (var i = 0; i < keys.length; i++) {
+        var name = keys[i];
+        var score = mapObj[name];
+        parts.push(score > 0 ? (name + ' - ' + score) : name);
+      }
+      var custom = String(customStr || '').trim();
+      if (custom) parts.push(custom);
+      return parts.length ? parts.join(', ') : '—';
+    }
+
+    function parseFeelingsToMap(str, knownList) {
+      var map = {};
+      var custom = [];
+      var knownSet = {};
+      for (var i = 0; i < knownList.length; i++) {
+        knownSet[knownList[i].toLowerCase()] = knownList[i];
+      }
+      var items = String(str || '').split(',');
+      for (var j = 0; j < items.length; j++) {
+        var raw = items[j].trim();
+        if (!raw || raw === '—' || raw === '-') continue;
+        var m = raw.match(/^(.+?)\s*-\s*(\d{1,2})$/);
+        var name = m ? m[1].trim() : raw;
+        var score = m ? Math.min(10, Math.max(0, parseInt(m[2], 10))) : 0;
+        var canonical = knownSet[name.toLowerCase()];
+        if (canonical) {
+          map[canonical] = score;
+        } else {
+          custom.push(raw);
+        }
+      }
+      return { map: map, custom: custom.join(', ') };
+    }
+
+    function getAllSoulNames() {
+      var arr = [];
+      var pages = state.dictionaries.soulPages || [];
+      for (var i = 0; i < pages.length; i++) {
+        arr = arr.concat(pages[i].items);
+      }
+      return arr;
+    }
+
+    function startNewDiary() {
+      state.diary = createEmptyDiary();
+      state.diary.started = true;
+      render();
+    }
+
+    function resumeDraft() {
+      if (!state.draft) return;
+      var d = state.draft;
+      var bParsed = parseFeelingsToMap(d.b, state.dictionaries.bodyFeelings);
+      var eParsed = parseFeelingsToMap(d.e, getAllSoulNames());
+      state.diary = {
+        started: true,
+        mode: 'new',
+        editRow: null,
+        step: Number(d.step) || 1,
+        s: d.s === '—' ? '' : (d.s || ''),
+        t: d.t === '—' ? '' : (d.t || ''),
+        bodyMap: bParsed.map,
+        bodyCustom: bParsed.custom,
+        soulMap: eParsed.map,
+        soulCustom: eParsed.custom,
+        soulPageIdx: 0,
+        a: d.a === '—' ? '' : (d.a || '')
+      };
+      render();
+    }
+
+    function startEditLastEntry() {
+      if (!state.editableEntry) return;
+      var entry = state.editableEntry;
+      var d = entry.data;
+      var bParsed = parseFeelingsToMap(d.b, state.dictionaries.bodyFeelings);
+      var eParsed = parseFeelingsToMap(d.e, getAllSoulNames());
+      state.diary = {
+        started: true,
+        mode: 'edit',
+        editRow: entry.row,
+        step: 1,
+        s: d.s === '—' ? '' : (d.s || ''),
+        t: d.t === '—' ? '' : (d.t || ''),
+        bodyMap: bParsed.map,
+        bodyCustom: bParsed.custom,
+        soulMap: eParsed.map,
+        soulCustom: eParsed.custom,
+        soulPageIdx: 0,
+        a: d.a === '—' ? '' : (d.a || '')
+      };
+      render();
+    }
+
+    function buildDraftPayload() {
+      return {
+        step: state.diary.step,
+        s: state.diary.s.trim(),
+        t: state.diary.t.trim(),
+        b: serializeFeelingMap(state.diary.bodyMap, state.diary.bodyCustom),
+        e: serializeFeelingMap(state.diary.soulMap, state.diary.soulCustom),
+        a: state.diary.a.trim()
+      };
+    }
+
+    function syncCurrentStepInput() {
+      var d = state.diary;
+      if (d.step === 1) {
+        var el1 = document.getElementById('inpSit');
+        if (el1) d.s = el1.value;
+      } else if (d.step === 2) {
+        var el2 = document.getElementById('inpTho');
+        if (el2) d.t = el2.value;
+      } else if (d.step === 3) {
+        var el3 = document.getElementById('inpBodyCustom');
+        if (el3) d.bodyCustom = el3.value;
+      } else if (d.step === 4) {
+        var el4 = document.getElementById('inpSoulCustom');
+        if (el4) d.soulCustom = el4.value;
+      } else if (d.step === 5) {
+        var el5 = document.getElementById('inpAct');
+        if (el5) d.a = el5.value;
+      }
+    }
+
+    function goDiaryStep(nextStep) {
+      syncCurrentStepInput();
+      state.diary.step = nextStep;
+      render();
+      if (state.diary.mode === 'new') {
+        var draftObj = buildDraftPayload();
+        state.draft = draftObj;
+        apiCall('save_draft', { draft: draftObj });
+      }
+    }
+
+    function cancelDiaryForm() {
+      syncCurrentStepInput();
+      if (state.diary.mode === 'new') {
+        var draftObj = buildDraftPayload();
+        var hasData = draftObj.s || draftObj.t || draftObj.a || draftObj.b !== '—' || draftObj.e !== '—';
+        if (hasData) {
+          state.draft = draftObj;
+          apiCall('save_draft', { draft: draftObj });
+          showToast('Черновик сохранён');
+        }
+      }
+      state.diary.started = false;
+      render();
+    }
+
+    function toggleBodyFeeling(name) {
+      syncCurrentStepInput();
+      if (state.diary.bodyMap.hasOwnProperty(name)) {
+        delete state.diary.bodyMap[name];
+      } else {
+        state.diary.bodyMap[name] = 5;
+      }
+      render();
+    }
+
+    function setBodyScore(name, val) {
+      state.diary.bodyMap[name] = Number(val);
+      var lbl = document.getElementById('bscore_' + encodeURIComponent(name));
+      if (lbl) lbl.textContent = Number(val) > 0 ? (val + ' / 10') : 'без оценки';
+    }
+
+    function toggleSoulFeeling(name) {
+      syncCurrentStepInput();
+      if (state.diary.soulMap.hasOwnProperty(name)) {
+        delete state.diary.soulMap[name];
+      } else {
+        state.diary.soulMap[name] = 5;
+      }
+      render();
+    }
+
+    function setSoulScore(name, val) {
+      state.diary.soulMap[name] = Number(val);
+      var lbl = document.getElementById('sscore_' + encodeURIComponent(name));
+      if (lbl) lbl.textContent = Number(val) > 0 ? (val + ' / 10') : 'без оценки';
+    }
+
+    function setSoulPage(idx) {
+      syncCurrentStepInput();
+      state.diary.soulPageIdx = idx;
+      render();
+    }
+
+    async function submitDiaryEntry() {
+      syncCurrentStepInput();
+      if (state.busy) return;
+      state.busy = true;
+      render();
+
+      var payload = {
+        s: state.diary.s.trim() || '—',
+        t: state.diary.t.trim() || '—',
+        b: serializeFeelingMap(state.diary.bodyMap, state.diary.bodyCustom),
+        e: serializeFeelingMap(state.diary.soulMap, state.diary.soulCustom),
+        a: state.diary.a.trim() || '—'
+      };
+
+      var res;
+      if (state.diary.mode === 'edit' && state.diary.editRow) {
+        payload.row = state.diary.editRow;
+        res = await apiCall('update_entry', payload);
+      } else {
+        res = await apiCall('save_entry', payload);
+      }
+
+      state.busy = false;
+      if (!res.ok) {
+        showToast(res.error || 'Не удалось сохранить запись');
+        render();
+        return;
+      }
+
+      state.editableEntry = res.entry;
+      if (state.diary.mode === 'new') state.draft = null;
+      state.diary = createEmptyDiary();
+      state.history = null; // сбросим кэш истории для обновления
+      showToast('Запись надёжно сохранена');
+      render();
+    }
+
+    function renderDiaryTab() {
+      var d = state.diary;
+
+      // Стартовый экран дневника
+      if (!d.started) {
+        var html =
+          '<div class="card">' +
+            '<h2>Новая запись в дневнике</h2>' +
+            '<p class="muted" style="margin:0 0 14px;">Пять спокойных шагов: ситуация, мысли, реакция тела, чувство души и ваш следующий шаг.</p>' +
+            '<button class="btn btn-primary btn-block" onclick="startNewDiary()">✍️ Начать новую запись</button>' +
+          '</div>';
+
+        if (state.draft) {
+          html +=
+            '<div class="card card-soft">' +
+              '<div class="row-between">' +
+                '<div><strong>Есть незавершённый черновик</strong><div class="muted">Вы остановились на шаге ' + esc(state.draft.step || 1) + ' из 5</div></div>' +
+                '<button class="btn btn-secondary btn-sm" onclick="resumeDraft()">Продолжить</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        if (state.editableEntry) {
+          var le = state.editableEntry;
+          html +=
+            '<div class="card">' +
+              '<div class="row-between">' +
+                '<div><strong>Последняя запись</strong><div class="muted">' + esc(le.date) + '</div></div>' +
+                '<button class="btn btn-outline btn-sm" onclick="startEditLastEntry()">Дополнить</button>' +
+              '</div>' +
+              '<div class="entry-field"><strong>Чувство души</strong>' + esc(le.data.e) + '</div>' +
+              '<div class="entry-field"><strong>Реакция тела</strong>' + esc(le.data.b) + '</div>' +
+            '</div>';
+        }
+
+        html +=
+          '<div class="card card-soft">' +
+            '<div class="row-between">' +
+              '<div><strong>Нужно отметиться за 5 секунд?</strong><div class="muted">Используйте «Термометр чувств»</div></div>' +
+              '<button class="btn btn-secondary btn-sm" onclick="switchTab(\'thermo\')">Открыть</button>' +
+            '</div>' +
+          '</div>';
+
+        return html;
+      }
+
+      // Экран заполнения по шагам
+      var dots = '';
+      for (var i = 1; i <= 5; i++) {
+        var cls = i < d.step ? 'done' : (i === d.step ? 'active' : '');
+        dots += '<div class="step-dot ' + cls + '"></div>';
+      }
+
+      var stepBody = '';
+      if (d.step === 1) {
+        stepBody =
+          '<div class="step-label">Шаг 1 из 5 · Ситуация</div>' +
+          '<h2>Что произошло?</h2>' +
+          '<p class="muted" style="margin:0 0 10px;">Опишите событие, разговор или момент, который запустил переживание.</p>' +
+          '<textarea id="inpSit" placeholder="Например: получил неоднозначное сообщение от коллеги…">' + esc(d.s) + '</textarea>';
+      } else if (d.step === 2) {
+        stepBody =
+          '<div class="step-label">Шаг 2 из 5 · Мысли</div>' +
+          '<h2>О чём вы подумали?</h2>' +
+          '<p class="muted" style="margin:0 0 10px;">Какие автоматические мысли или образы промелькнули в голове?</p>' +
+          '<textarea id="inpTho" placeholder="Например: кажется, мной недовольны, я снова сделал что-то не так…">' + esc(d.t) + '</textarea>';
+      } else if (d.step === 3) {
+        var bChips = '';
+        var list = state.dictionaries.bodyFeelings || [];
+        for (var bi = 0; bi < list.length; bi++) {
+          var bName = list[bi];
+          var isSel = d.bodyMap.hasOwnProperty(bName);
+          bChips += '<button type="button" class="chip ' + (isSel ? 'selected' : '') + '" onclick="toggleBodyFeeling(\'' + esc(bName) + '\')">' + esc(bName) + '</button>';
+        }
+        var bScores = '';
+        var bKeys = Object.keys(d.bodyMap);
+        if (bKeys.length) {
+          bScores += '<div class="selected-box"><div class="muted"><strong>Интенсивность реакции тела (0 — без оценки, 1–10 — сила):</strong></div>';
+          for (var bk = 0; bk < bKeys.length; bk++) {
+            var bn = bKeys[bk];
+            var bv = d.bodyMap[bn];
+            bScores +=
+              '<div class="score-item">' +
+                '<div class="row-between"><span>' + esc(bn) + '</span><span class="score-val" id="bscore_' + encodeURIComponent(bn) + '">' + (bv > 0 ? (bv + ' / 10') : 'без оценки') + '</span></div>' +
+                '<input type="range" min="0" max="10" value="' + bv + '" oninput="setBodyScore(\'' + esc(bn) + '\', this.value)">' +
+              '</div>';
+          }
+          bScores += '</div>';
+        }
+        stepBody =
+          '<div class="step-label">Шаг 3 из 5 · Реакция тела</div>' +
+          '<h2>Как откликнулось тело?</h2>' +
+          '<p class="muted" style="margin:0 0 10px;">Выберите одно или несколько ощущений и при желании оцените их силу.</p>' +
+          '<div class="row-wrap">' + bChips + '</div>' +
+          bScores +
+          '<div class="mt-12"><input type="text" id="inpBodyCustom" placeholder="Или впишите свою реакцию тела…" value="' + esc(d.bodyCustom) + '"></div>';
+      } else if (d.step === 4) {
+        var pages = state.dictionaries.soulPages || [];
+        var subTabs = '';
+        for (var pi = 0; pi < pages.length; pi++) {
+          subTabs += '<button type="button" class="subtab ' + (pi === d.soulPageIdx ? 'active' : '') + '" onclick="setSoulPage(' + pi + ')">' + esc(pages[pi].title) + '</button>';
+        }
+        var curItems = (pages[d.soulPageIdx] && pages[d.soulPageIdx].items) || [];
+        var sChips = '';
+        for (var si = 0; si < curItems.length; si++) {
+          var sName = curItems[si];
+          var sSel = d.soulMap.hasOwnProperty(sName);
+          sChips += '<button type="button" class="chip ' + (sSel ? 'selected' : '') + '" onclick="toggleSoulFeeling(\'' + esc(sName) + '\')">' + esc(sName) + '</button>';
+        }
+        var sScores = '';
+        var sKeys = Object.keys(d.soulMap);
+        if (sKeys.length) {
+          sScores += '<div class="selected-box"><div class="muted"><strong>Выбранные чувства души (0 — без оценки, 1–10 — сила):</strong></div>';
+          for (var sk = 0; sk < sKeys.length; sk++) {
+            var sn = sKeys[sk];
+            var sv = d.soulMap[sn];
+            sScores +=
+              '<div class="score-item">' +
+                '<div class="row-between"><span>' + esc(sn) + '</span><span class="score-val" id="sscore_' + encodeURIComponent(sn) + '">' + (sv > 0 ? (sv + ' / 10') : 'без оценки') + '</span></div>' +
+                '<input type="range" min="0" max="10" value="' + sv + '" oninput="setSoulScore(\'' + esc(sn) + '\', this.value)">' +
+              '</div>';
+          }
+          sScores += '</div>';
+        }
+        stepBody =
+          '<div class="step-label">Шаг 4 из 5 · Чувство души</div>' +
+          '<h2>Что вы сейчас чувствуете?</h2>' +
+          '<p class="muted" style="margin:0 0 10px;">Переключайте группы чувств и выбирайте подходящие.</p>' +
+          '<div class="subtabs">' + subTabs + '</div>' +
+          '<div class="row-wrap">' + sChips + '</div>' +
+          sScores +
+          '<div class="mt-12"><input type="text" id="inpSoulCustom" placeholder="Или впишите своё чувство души…" value="' + esc(d.soulCustom) + '"></div>';
+      } else if (d.step === 5) {
+        stepBody =
+          '<div class="step-label">Шаг 5 из 5 · Действие и поддержка</div>' +
+          '<h2>Что вы сделали или хотите сделать?</h2>' +
+          '<p class="muted" style="margin:0 0 10px;">Как вы отреагировали — и какой маленький бережный шаг может помочь сейчас?</p>' +
+          '<textarea id="inpAct" placeholder="Например: сделал паузу, выпил воды и решил уточнить детали завтра…">' + esc(d.a) + '</textarea>';
+      }
+
+      var navBtns = '';
+      if (d.step > 1) {
+        navBtns += '<button type="button" class="btn btn-outline" onclick="goDiaryStep(' + (d.step - 1) + ')">← Назад</button>';
+      } else {
+        navBtns += '<button type="button" class="btn btn-outline" onclick="cancelDiaryForm()">Отложить</button>';
+      }
+
+      if (d.step < 5) {
+        navBtns += '<button type="button" class="btn btn-primary" style="flex:1;" onclick="goDiaryStep(' + (d.step + 1) + ')">Далее →</button>';
+      } else {
+        navBtns += '<button type="button" class="btn btn-primary" style="flex:1;" ' + (state.busy ? 'disabled' : '') + ' onclick="submitDiaryEntry()">' +
+          (state.busy ? 'Сохраняем…' : (d.mode === 'edit' ? 'Сохранить изменения' : 'Сохранить запись')) +
+        '</button>';
+      }
+
+      return (
+        '<div class="card">' +
+          '<div class="row-between" style="margin-bottom:10px;">' +
+            '<span class="muted">' + (d.mode === 'edit' ? 'Редактирование записи' : 'Запись в дневник') + '</span>' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="cancelDiaryForm()">Закрыть</button>' +
+          '</div>' +
+          '<div class="steps-bar">' + dots + '</div>' +
+          stepBody +
+          '<div class="row mt-16">' + navBtns + '</div>' +
+        '</div>'
+      );
+    }
+
+    // =========================================================================
+    // ВКЛАДКА 2: ТЕРМОМЕТР ЧУВСТВ
+    // =========================================================================
+    function selectThermoCat(idx) {
+      state.thermoSelectedCat = idx;
+      render();
+    }
+
+    async function saveThermoStep(catIdx, stepIdx) {
+      if (state.busy) return;
+      state.busy = true;
+      render();
+
+      var res = await apiCall('save_thermo', { catIdx: catIdx, stepIdx: stepIdx });
+      state.busy = false;
+      if (!res.ok) {
+        showToast(res.error || 'Не удалось сохранить отметку');
+        render();
+        return;
+      }
+
+      state.thermoSelectedCat = null;
+      state.thermoLastResult = res.result;
+      state.history = null;
+      var msg = res.result.mode === 'created'
+        ? 'Отметка сохранена'
+        : (res.result.mode === 'merged' ? 'Добавлено к текущему замеру' : 'Интенсивность обновлена');
+      showToast(msg);
+      render();
+    }
+
+    function renderThermoTab() {
+      var cats = state.dictionaries.thermoCategories || [];
+      if (state.thermoSelectedCat !== null && cats[state.thermoSelectedCat]) {
+        var cat = cats[state.thermoSelectedCat];
+        var stepsHtml = '';
+        for (var s = 0; s < cat.steps.length; s++) {
+          var st = cat.steps[s];
+          stepsHtml +=
+            '<button class="thermo-step-btn" ' + (state.busy ? 'disabled' : '') + ' onclick="saveThermoStep(' + state.thermoSelectedCat + ',' + s + ')">' +
+              '<span>' + esc(st.emoji) + ' ' + esc(st.label) + '</span>' +
+              '<span class="muted">' + (s + 1) + ' / ' + cat.steps.length + '</span>' +
+            '</button>';
+        }
+        return (
+          '<div class="card">' +
+            '<div class="row-between" style="margin-bottom:12px;">' +
+              '<h2 style="margin:0;">' + esc(cat.name) + '</h2>' +
+              '<button class="btn btn-outline btn-sm" onclick="selectThermoCat(null)">← Назад</button>' +
+            '</div>' +
+            '<p class="muted" style="margin:0 0 12px;">Насколько ярко это чувство проявляется сейчас?</p>' +
+            stepsHtml +
+          '</div>'
+        );
+      }
+
+      var gridHtml = '';
+      for (var c = 0; c < cats.length; c++) {
+        var first = cats[c].steps[0];
+        var last = cats[c].steps[cats[c].steps.length - 1];
+        gridHtml +=
+          '<button class="thermo-cat" onclick="selectThermoCat(' + c + ')">' +
+            '<div style="font-weight:700;font-size:15px;">' + esc(cats[c].name) + '</div>' +
+            '<div class="muted" style="margin-top:4px;font-size:12px;">' + esc(first.label) + ' → ' + esc(last.label) + '</div>' +
+          '</button>';
+      }
+
+      var recentHtml = '';
+      if (state.thermoLastResult && state.thermoLastResult.record) {
+        var items = state.thermoLastResult.record.items || [];
+        var pills = items.map(function(it) {
+          return esc(it.emoji + ' ' + it.cat + ': ' + it.label + ' (' + it.level + '/' + it.maxLevel + ')');
+        }).join('<br>');
+        recentHtml =
+          '<div class="card card-soft">' +
+            '<strong>Текущий замер · ' + esc(state.thermoLastResult.date) + '</strong>' +
+            '<div style="margin-top:6px;font-size:14px;">' + pills + '</div>' +
+            '<div class="muted mt-8">В течение ' + esc(state.user.thermoInterval) + ' мин можно добавить ещё чувство к этому же замеру.</div>' +
+          '</div>';
+      }
+
+      return (
+        recentHtml +
+        '<div class="card">' +
+          '<h2>Термометр чувств</h2>' +
+          '<p class="muted" style="margin:0 0 12px;">Быстрая отметка эмоционального состояния в два нажатия.</p>' +
+          '<div class="thermo-grid">' + gridHtml + '</div>' +
+        '</div>'
+      );
+    }
+
+    // =========================================================================
+    // ВКЛАДКА 3: ИСТОРИЯ И ДИНАМИКА
+    // =========================================================================
+    async function loadHistory() {
+      state.historyLoading = true;
+      render();
+      var res = await apiCall('get_history', {});
+      state.historyLoading = false;
+      if (res.ok) {
+        state.history = res;
+      } else {
+        showToast(res.error || 'Не удалось загрузить историю');
+      }
+      render();
+    }
+
+    function setHistorySubtab(sub) {
+      state.historySubtab = sub;
+      render();
+    }
+
+    function renderHistoryTab() {
+      var tabs =
+        '<div class="subtabs">' +
+          '<button class="subtab ' + (state.historySubtab === 'entries' ? 'active' : '') + '" onclick="setHistorySubtab(\'entries\')">Записи дневника</button>' +
+          '<button class="subtab ' + (state.historySubtab === 'thermo' ? 'active' : '') + '" onclick="setHistorySubtab(\'thermo\')">Термометр</button>' +
+          '<button class="subtab ' + (state.historySubtab === 'dynamics' ? 'active' : '') + '" onclick="setHistorySubtab(\'dynamics\')">Динамика</button>' +
+        '</div>';
+
+      if (state.historyLoading) {
+        return tabs + '<div class="card center-screen"><div class="spinner"></div><div>Расшифровываем ваши записи…</div></div>';
+      }
+      if (!state.history) {
+        return tabs + '<div class="card center-screen"><button class="btn btn-primary" onclick="loadHistory()">Загрузить историю</button></div>';
+      }
+
+      if (state.historySubtab === 'entries') {
+        var entries = (state.history.entries || []).slice().reverse();
+        if (!entries.length) {
+          return tabs + '<div class="card center-screen"><p class="muted">Записей пока нет. Сделайте первую во вкладке «Дневник».</p></div>';
+        }
+        var cards = '';
+        for (var i = 0; i < entries.length; i++) {
+          var en = entries[i];
+          cards +=
+            '<div class="card">' +
+              '<div class="muted" style="font-weight:600;color:var(--primary-dark);">' + esc(en.date) + '</div>' +
+              '<div class="entry-field"><strong>Ситуация</strong>' + esc(en.data.s) + '</div>' +
+              '<div class="entry-field"><strong>Мысли</strong>' + esc(en.data.t) + '</div>' +
+              '<div class="entry-field"><strong>Реакция тела</strong>' + esc(en.data.b) + '</div>' +
+              '<div class="entry-field"><strong>Чувство души</strong>' + esc(en.data.e) + '</div>' +
+              '<div class="entry-field"><strong>Действие / Вывод</strong>' + esc(en.data.a) + '</div>' +
+            '</div>';
+        }
+        return tabs + cards;
+      }
+
+      if (state.historySubtab === 'thermo') {
+        var recs = (state.history.thermo || []).slice().reverse();
+        if (!recs.length) {
+          return tabs + '<div class="card center-screen"><p class="muted">Замеров термометра пока нет.</p></div>';
+        }
+        var tCards = '';
+        for (var j = 0; j < recs.length; j++) {
+          var r = recs[j];
+          var lines = (r.data.items || []).map(function(it) {
+            return '<div>' + esc(it.emoji + ' ' + it.cat + ' — ' + it.label) + ' <span class="muted">(' + it.level + '/' + it.maxLevel + ')</span></div>';
+          }).join('');
+          tCards +=
+            '<div class="card">' +
+              '<div class="muted" style="font-weight:600;color:var(--primary-dark);margin-bottom:6px;">' + esc(r.date) + '</div>' +
+              lines +
+            '</div>';
+        }
+        return tabs + tCards;
+      }
+
+      // Динамика
+      var dd = state.history.diaryDynamics;
+      var td = state.history.thermoDynamics;
+      var dynHtml = '';
+
+      dynHtml += '<div class="card"><h2>Динамика дневника</h2>';
+      if (!dd || !dd.ready) {
+        dynHtml += '<p class="muted">Для расчёта динамики нужно минимум 2 записи в дневнике (сейчас: ' + esc(dd ? dd.count : 0) + ').</p>';
+      } else {
+        dynHtml += '<p class="muted" style="margin:0 0 10px;">Устойчивые состояния (встречаются более чем в половине из последних ' + dd.windowSize + ' записей):</p>';
+        dynHtml += '<h3>Чувства души</h3>';
+        dynHtml += renderDynList(dd.soul, 'Повторяющихся чувств души выше порога 50% пока нет — состояние разнообразное.');
+        dynHtml += '<h3 class="mt-12">Реакции тела</h3>';
+        dynHtml += renderDynList(dd.body, 'Повторяющихся телесных реакций выше порога 50% пока нет.');
+      }
+      dynHtml += '</div>';
+
+      dynHtml += '<div class="card"><h2>Динамика термометра</h2>';
+      if (!td || !td.ready) {
+        dynHtml += '<p class="muted">Для расчёта динамики нужно минимум 2 замера термометра (сейчас: ' + esc(td ? td.count : 0) + ').</p>';
+      } else if (!td.items.length) {
+        dynHtml += '<p class="muted">За последние ' + td.windowSize + ' замеров ни одна категория не преобладала более чем в 50% случаев.</p>';
+      } else {
+        for (var k = 0; k < td.items.length; k++) {
+          var ti = td.items[k];
+          dynHtml +=
+            '<div class="dyn-row">' +
+              '<div class="row-between"><strong>' + esc(ti.cat) + '</strong><span class="muted">' + ti.count + ' из ' + ti.total + ' (' + ti.pct + '%)</span></div>' +
+              '<div class="muted" style="margin-top:3px;">Средний уровень: ' + ti.avgLevel + '/' + ti.maxLevel + ' · Пик: ' + esc(ti.peakEmoji + ' ' + ti.peakLabel) + '</div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + ti.pct + '%"></div></div>' +
+            '</div>';
+        }
+      }
+      dynHtml += '</div>';
+
+      return tabs + dynHtml;
+    }
+
+    function renderDynList(items, emptyText) {
+      if (!items || !items.length) {
+        return '<p class="muted">' + esc(emptyText) + '</p>';
+      }
+      var out = '';
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var pct = Math.round((it.count / it.total) * 100);
+        var scoreInfo = it.avgScore !== null
+          ? (' · Средняя сила: ' + it.avgScore + '/10 (пик ' + it.peakScore + ')')
+          : '';
+        out +=
+          '<div class="dyn-row">' +
+            '<div class="row-between"><strong>' + esc(it.name) + '</strong><span class="muted">' + it.count + ' из ' + it.total + ' (' + pct + '%)</span></div>' +
+            (scoreInfo ? '<div class="muted" style="margin-top:2px;">' + esc(scoreInfo.slice(3)) + '</div>' : '') +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+          '</div>';
+      }
+      return out;
+    }
+
+    // =========================================================================
+    // ВКЛАДКА 4: НАСТРОЙКИ И НАПОМИНАНИЯ
+    // =========================================================================
+    async function requestGroupMessagesPermission() {
+      var gid = Number(state.user && state.user.groupId) || Number(CONFIG.DEFAULT_GROUP_ID) || 0;
+      if (state.demoMode) {
+        state.user.msgAllowed = true;
+        if (state.user.reminders === 'OFF') state.user.reminders = '21:00';
+        showToast('Напоминания включены (демо)');
+        render();
+        return;
+      }
+      if (!gid) {
+        showToast('Откройте дневник из сообщества, чтобы разрешить напоминания');
+        return;
+      }
+      try {
+        var res = await vkBridge.send('VKWebAppAllowMessagesFromGroup', { group_id: gid });
+        if (res && res.result) {
+          var remVal = state.user.reminders === 'OFF' ? '21:00' : state.user.reminders;
+          var saved = await apiCall('save_settings', { msgAllowed: true, reminders: remVal });
+          if (saved.ok) {
+            Object.assign(state.user, saved.user);
+            showToast('Напоминания от сообщества разрешены');
+            render();
+          }
+        }
+      } catch (e) {
+        showToast('Разрешение на сообщения не получено');
+      }
+    }
+
+    function addQuickTime(tStr) {
+      var inp = document.getElementById('setRem');
+      if (!inp) return;
+      var cur = inp.value.trim();
+      if (!cur || cur.toUpperCase() === 'OFF') {
+        inp.value = tStr;
+        return;
+      }
+      var list = cur.split(',').map(function(x) { return x.trim(); }).filter(Boolean);
+      var idx = list.indexOf(tStr);
+      if (idx === -1) list.push(tStr);
+      else list.splice(idx, 1);
+      inp.value = list.length ? list.join(', ') : 'OFF';
+    }
+
+    async function saveSettingsForm() {
+      if (state.busy) return;
+      var tz = Number(document.getElementById('setTz').value);
+      var remEl = document.getElementById('setRem');
+      var rem = remEl ? remEl.value.trim() : state.user.reminders;
+      var thermoInt = Number(document.getElementById('setThermoInt').value);
+      var diaryInt = Number(document.getElementById('setDiaryInt').value);
+
+      state.busy = true;
+      render();
+      var res = await apiCall('save_settings', {
+        tz: tz,
+        reminders: rem,
+        msgAllowed: state.user.msgAllowed,
+        thermoInterval: thermoInt,
+        diaryInterval: diaryInt
+      });
+      state.busy = false;
+      if (res.ok) {
+        Object.assign(state.user, res.user);
+        showToast('Настройки сохранены');
+      } else {
+        showToast(res.error || 'Ошибка сохранения настроек');
+      }
+      render();
+    }
+
+    async function disableReminders() {
+      var res = await apiCall('save_settings', { reminders: 'OFF', msgAllowed: state.user.msgAllowed });
+      if (res.ok) {
+        Object.assign(state.user, res.user);
+        showToast('Напоминания отключены');
+        render();
+      }
+    }
+
+    function confirmDelete(mode) {
+      var title = mode === 'all' ? 'Удалить все данные и профиль?' : 'Удалить все записи дневника?';
+      var text = mode === 'all'
+        ? 'Все записи дневника, замеры термометра и настройки будут удалены без возможности восстановления.'
+        : 'Все записи дневника и термометра будут удалены безвозвратно. Настройки сохранятся.';
+      openConfirmModal(title, text, 'Удалить', true, async function() {
+        var res = await apiCall('delete_data', { mode: mode });
+        if (res.ok) {
+          state.history = null;
+          state.draft = null;
+          state.editableEntry = null;
+          state.thermoLastResult = null;
+          showToast('Данные удалены (' + (res.deletedCount || 0) + ')');
+          if (mode === 'all') {
+            boot();
+          } else {
+            render();
+          }
+        } else {
+          showToast(res.error || 'Не удалось удалить данные');
+        }
+      });
+    }
+
+    function renderSettingsTab() {
+      var u = state.user;
+      var intervals = state.dictionaries.timeIntervals || [];
+
+      var tzOpts = '';
+      for (var z = 2; z <= 12; z++) {
+        var mskDiff = z - 3;
+        var label = 'UTC+' + z + (z === 3 ? ' (Москва)' : (' (МСК' + (mskDiff > 0 ? '+' + mskDiff : mskDiff) + ')'));
+        tzOpts += '<option value="' + z + '" ' + (u.tz === z ? 'selected' : '') + '>' + label + '</option>';
+      }
+
+      var thermoOpts = '';
+      var diaryOpts = '';
+      for (var i = 0; i < intervals.length; i++) {
+        var iv = intervals[i];
+        thermoOpts += '<option value="' + iv.mins + '" ' + (u.thermoInterval === iv.mins ? 'selected' : '') + '>' + esc(iv.label) + '</option>';
+        diaryOpts += '<option value="' + iv.mins + '" ' + (u.diaryInterval === iv.mins ? 'selected' : '') + '>' + esc(iv.label) + '</option>';
+      }
+
+      var remBlock = '';
+      if (!u.msgAllowed) {
+        remBlock =
+          '<p class="muted" style="margin:0 0 10px;">Чтобы дневник мог присылать мягкие напоминания в личные сообщения ВК, нажмите кнопку ниже:</p>' +
+          '<button class="btn btn-primary btn-block" onclick="requestGroupMessagesPermission()">🔔 Напоминать о дневнике</button>';
+      } else {
+        remBlock =
+          '<p class="muted" style="margin:0 0 8px;">Укажите удобное время (через запятую, например <strong>09:00, 21:00</strong>) или нажмите на готовые варианты:</p>' +
+          '<div class="row-wrap" style="margin-bottom:8px;">' +
+            '<button type="button" class="chip" onclick="addQuickTime(\'09:00\')">09:00</button>' +
+            '<button type="button" class="chip" onclick="addQuickTime(\'14:00\')">14:00</button>' +
+            '<button type="button" class="chip" onclick="addQuickTime(\'21:00\')">21:00</button>' +
+          '</div>' +
+          '<input type="text" id="setRem" value="' + esc(u.reminders === 'OFF' ? '' : u.reminders) + '" placeholder="Например: 21:00">' +
+          '<div class="row mt-8">' +
+            '<button type="button" class="btn btn-outline btn-sm" onclick="disableReminders()">Отключить напоминания</button>' +
+          '</div>';
+      }
+
+      return (
+        '<div class="card">' +
+          '<h2>Напоминания</h2>' +
+          remBlock +
+        '</div>' +
+
+        '<div class="card">' +
+          '<h2>Время и интервалы</h2>' +
+          '<div class="muted" style="margin-bottom:10px;">Сейчас по вашим настройкам: <strong>' + esc(u.serverTime) + '</strong></div>' +
+          '<label class="muted">Часовой пояс</label>' +
+          '<select id="setTz" class="mt-8">' + tzOpts + '</select>' +
+          '<div class="mt-12"><label class="muted">Объединять замеры «Термометра чувств» в течение</label>' +
+          '<select id="setThermoInt" class="mt-8">' + thermoOpts + '</select></div>' +
+          '<div class="mt-12"><label class="muted">Хранить черновик и разрешать правку последней записи</label>' +
+          '<select id="setDiaryInt" class="mt-8">' + diaryOpts + '</select></div>' +
+          '<button class="btn btn-primary btn-block mt-16" ' + (state.busy ? 'disabled' : '') + ' onclick="saveSettingsForm()">' +
+            (state.busy ? 'Сохраняем…' : 'Сохранить настройки') +
+          '</button>' +
+        '</div>' +
+
+        '<div class="card">' +
+          '<h2>Приватность и данные</h2>' +
+          '<p class="muted" style="margin:0 0 12px;">Тексты записей хранятся в зашифрованном виде. Администратор видит только обезличенную статистику активности.</p>' +
+          '<div class="row-wrap">' +
+            '<button class="btn btn-danger btn-sm" onclick="confirmDelete(\'entries\')">Удалить записи</button>' +
+            '<button class="btn btn-danger btn-sm" onclick="confirmDelete(\'all\')">Удалить профиль и всё</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // =========================================================================
+    // ВКЛАДКА 5: АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ СОЗДАТЕЛЯ)
+    // =========================================================================
+    async function loadAdminStats() {
+      state.adminStatsLoading = true;
+      render();
+      var res = await apiCall('admin_stats', {});
+      state.adminStatsLoading = false;
+      if (res.ok) state.adminStats = res.stats;
+      else showToast(res.error || 'Не удалось загрузить статистику');
+      render();
+    }
+
+    async function sendBroadcast(testOnly) {
+      var el = document.getElementById('adminBroadcastText');
+      var text = el ? el.value.trim() : '';
+      if (!text) {
+        showToast('Введите текст сообщения');
+        return;
+      }
+      var execSend = async function() {
+        state.busy = true;
+        render();
+        var res = await apiCall('admin_broadcast', { text: text, testOnly: testOnly });
+        state.busy = false;
+        if (res.ok) {
+          showToast(testOnly
+            ? 'Тестовое сообщение отправлено вам в ВК'
+            : ('Рассылка завершена: отправлено ' + res.sent + ', ошибок ' + res.failed));
+        } else {
+          showToast(res.error || 'Ошибка рассылки');
+        }
+        render();
+      };
+
+      if (testOnly) {
+        execSend();
+      } else {
+        openConfirmModal(
+          'Отправить рассылку всем?',
+          'Сообщение уйдёт всем пользователям, которые разрешили сообщения от сообщества.',
+          'Отправить всем',
+          false,
+          execSend
+        );
+      }
+    }
+
+    function renderAdminTab() {
+      var stHtml = '';
+      if (state.adminStatsLoading) {
+        stHtml = '<div class="center-screen"><div class="spinner"></div></div>';
+      } else if (state.adminStats) {
+        var s = state.adminStats;
+        var grpRows = (s.groups || []).map(function(g) {
+          return '<div class="row-between" style="padding:5px 0;font-size:13px;"><span>' + esc(g.label) + '</span><strong>' + g.users + '</strong></div>';
+        }).join('');
+        stHtml =
+          '<div class="stat-grid">' +
+            '<div class="stat-box"><div class="stat-num">' + s.totalUsers + '</div><div class="stat-lbl">Всего пользователей</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + s.msgAllowedCount + '</div><div class="stat-lbl">Разрешили сообщения</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + s.newWeek + ' / ' + s.newMonth + '</div><div class="stat-lbl">Новых (нед. / мес.)</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + s.activeWeek + ' / ' + s.activeMonth + '</div><div class="stat-lbl">Активных (нед. / мес.)</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + s.completedEver + '</div><div class="stat-lbl">Сделали хоть 1 запись</div></div>' +
+            '<div class="stat-box"><div class="stat-num">' + s.deleteEntriesCount + ' / ' + s.deleteAccountCount + '</div><div class="stat-lbl">Удалений (зап. / акк.)</div></div>' +
+          '</div>' +
+          (grpRows ? '<div class="mt-12"><h3>По источникам</h3>' + grpRows + '</div>' : '');
+      }
+
+      return (
+        '<div class="card">' +
+          '<div class="row-between">' +
+            '<h2 style="margin:0;">Статистика</h2>' +
+            '<button class="btn btn-outline btn-sm" onclick="loadAdminStats()">Обновить</button>' +
+          '</div>' +
+          stHtml +
+        '</div>' +
+        '<div class="card">' +
+          '<h2>Рассылка подписчикам</h2>' +
+          '<p class="muted" style="margin:0 0 10px;">Уйдёт от имени сообщества тем, кто разрешил сообщения. Сначала проверьте на себе.</p>' +
+          '<textarea id="adminBroadcastText" placeholder="Напишите тёплое сообщение для участников дневника…"></textarea>' +
+          '<div class="row mt-12">' +
+            '<button class="btn btn-secondary" ' + (state.busy ? 'disabled' : '') + ' onclick="sendBroadcast(true)">Тест себе</button>' +
+            '<button class="btn btn-primary" style="flex:1;" ' + (state.busy ? 'disabled' : '') + ' onclick="sendBroadcast(false)">Отправить всем</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    // =========================================================================
+    // ЛОКАЛЬНЫЙ ДЕМО-РЕЖИМ (ТОЛЬКО ПРИ ПРОСМОТРЕ ФАЙЛА НА КОМПЬЮТЕРЕ ВНЕ ВК)
+    // =========================================================================
+    function demoApi(action, payload) {
+      var dicts = {
+        bodyFeelings: ['Дискомфорт в животе','Дрожь','Жар / Озноб','Задержка дыхания','Ком в горле','Лёгкость','Напряжение','Сжатие / Спазм','Спокойствие','Тяжесть','Усталость','Учащённый пульс'],
+        soulPages: [
+          { title: 'Стыд / Вина', items: ['Вина','Смущение','Стыд','Растерянность'] },
+          { title: 'Страх', items: ['Беспокойство','Волнение','Тревога','Страх'] },
+          { title: 'Гнев', items: ['Досада','Раздражение','Злость','Обида'] },
+          { title: 'Тоска / Грусть', items: ['Грусть','Печаль','Одиночество','Усталость'] },
+          { title: 'Радость и ресурс', items: ['Благодарность','Интерес','Покой','Облегчение','Тепло'] }
+        ],
+        thermoCategories: [
+          { name: 'Гнев', steps: [{ emoji:'🟢', label:'Недовольство' }, { emoji:'🟡', label:'Раздражение' }, { emoji:'🔴', label:'Гнев' }] },
+          { name: 'Страх', steps: [{ emoji:'🟢', label:'Беспокойство' }, { emoji:'🟡', label:'Тревога' }, { emoji:'🔴', label:'Паника' }] },
+          { name: 'Вина', steps: [{ emoji:'🟢', label:'Сожаление' }, { emoji:'🟡', label:'Вина' }, { emoji:'🔴', label:'Самобичевание' }] },
+          { name: 'Стыд', steps: [{ emoji:'🟢', label:'Неловкость' }, { emoji:'🟡', label:'Стыд' }, { emoji:'🔴', label:'Униженность' }] },
+          { name: 'Тоска / Грусть', steps: [{ emoji:'🟢', label:'Огорчение' }, { emoji:'🟡', label:'Грусть' }, { emoji:'🔴', label:'Тоска' }] },
+          { name: 'Радость', steps: [{ emoji:'🟢', label:'Спокойствие' }, { emoji:'🟡', label:'Радость' }, { emoji:'🔴', label:'Восторг' }] }
+        ],
+        timeIntervals: [
+          { mins: 15, label: '15 мин' }, { mins: 60, label: '1 час' }, { mins: 180, label: '3 часа' }
+        ]
+      };
+      if (action === 'init') {
+        return {
+          ok: true,
+          user: { userId: 'demo', tz: 3, reminders: 'OFF', msgAllowed: false, thermoInterval: 15, diaryInterval: 60, groupId: '0', isAdmin: true, serverTime: 'Демо-время (МСК)' },
+          draft: null,
+          editableEntry: null,
+          dictionaries: dicts
+        };
+      }
+      if (action === 'save_entry' || action === 'update_entry') {
+        return { ok: true, entry: { row: 2, date: 'Только что', ts: Date.now(), data: payload } };
+      }
+      if (action === 'save_thermo') {
+        var c = dicts.thermoCategories[payload.catIdx];
+        var s = c.steps[payload.stepIdx];
+        return { ok: true, result: { mode: 'created', date: 'Только что', record: { items: [{ cat: c.name, level: payload.stepIdx + 1, maxLevel: c.steps.length, emoji: s.emoji, label: s.label }] } } };
+      }
+      if (action === 'get_history') {
+        return { ok: true, entries: [], thermo: [], diaryDynamics: { ready: false, count: 0 }, thermoDynamics: { ready: false, count: 0 } };
+      }
+      if (action === 'admin_stats') {
+        return { ok: true, stats: { totalUsers: 1, newWeek: 1, newMonth: 1, completedEver: 0, activeWeek: 0, activeMonth: 0, msgAllowedCount: 0, deleteEntriesCount: 0, deleteAccountCount: 0, groups: [] } };
+      }
+      return { ok: true, user: payload };
+    }
+
+    boot();
+  </script>
+</body>
+</html>
